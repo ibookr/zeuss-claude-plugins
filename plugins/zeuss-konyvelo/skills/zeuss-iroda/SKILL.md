@@ -17,6 +17,8 @@ A Zeuss a felhasználó saját fejlesztésű könyvelő rendszere. Az adat és m
 |---|---|---|
 | banktételek párosítása, „mi ez a tétel” | `zeuss-bankparosito` | zeuss-bankparositas |
 | bejövő számlák kontírozása, banki szabályok | `zeuss-kontirozo` | zeuss-kontirozas |
+| a hónap számláinak **lekönyvelése** (részleges ÁFA bontás + nem könyvelt tételek, jóváhagyás nélkül, Saját ≥ 60%) | `zeuss-konyvelo` | zeuss-konyveles |
+| a hónap bankjának **párosítása és könyvelése** (kódszó + számlajavaslat, megbízható párosítás, banki főkönyvi számonként ellenőrzött könyvelés, jóváhagyás nélkül) | `zeuss-bankparosito-konyvelo` | zeuss-bank-konyveles |
 | megjött-e a havi anyag, hiányzó bankszámlakivonat, díjbekérő, hibás feltöltés, anyagok bekérése | `zeuss-anyagbekero` | zeuss-anyagbekeres |
 | bankszámlakivonatok betöltése a főkönyvbe, külföldi számlák rögzítése, bankegyeztetés (kivonat ↔ főkönyv) | `zeuss-anyagbetolto` | zeuss-anyagbetoltes |
 | nyitás: nyitott vevő–szállító számlák és nyitó napló importja (Nyitas mappa), új cég / új év nyitása | `zeuss-nyito` | zeuss-nyitas |
@@ -27,6 +29,7 @@ A Zeuss a felhasználó saját fejlesztésű könyvelő rendszere. Az adat és m
 | hiányzó anyagok, ügyféllevél | `zeuss-ugyfellevel-iro` | zeuss-ugyfellevel |
 | kimutatás, riport, elemzés | `zeuss-kimutatas-keszito` | zeuss-kimutatas |
 
+Javaslat vagy végrehajtás? Ha a felhasználó **könyvelést / párosítást kér** („könyveld le”, „párosítsd és könyveld”), a végrehajtó agent kell (`zeuss-konyvelo`, `zeuss-bankparosito-konyvelo`); ha javaslatot, átnézést vagy „mi ez a tétel” kérdést, a javaslatot mentő agent (`zeuss-kontirozo`, `zeuss-bankparosito`). Ha a végrehajtó eszközök (`zeuss_auto_booking_*`, `zeuss_bank_auto_pair` / `_book`) nincsenek a környezetben, a végrehajtó agent próbát futtat és jelzi, hogy „önálló könyvelés” jog kell.
 Egyetlen, rövid kérdésnél (pl. „hány nyitott banktétel van?”) ne indíts agentet – kérdezd le közvetlenül.
 Agentnek mindig add át: cég id és név, időszak, a felhasználó pontos kérése, és amit az előző lépések találtak.
 
@@ -34,8 +37,8 @@ Agentnek mindig add át: cég id és név, időszak, a felhasználó pontos kér
 A sorrend azért ez, mert minden lépés a következő bemenetét tisztítja:
 1. **Anyagok és számlaképek** → `zeuss-anyagbekero` („teljes havi kör része” jelzéssel – ilyenkor nem ment levelet, a tételeket visszaadja): a nem párosított számlaképek besorolása és a bankszámlakivonatok. A számlakép-olvasót külön csak csalásgyanú / NAV-eltérés vizsgálatához indítsd.
    **1/b. Anyagbetöltés** → `zeuss-anyagbetolto` – nem vár az anyagbekérőre, bármelyik hónap friss anyagát tölti (éjszaka a `zeuss_processing_queue` munkalistája szerint), bankonként: ami már megjött (a kivonatot szükség esetén maga rendeli a bankszámlához, a friss számlaképet maga olvassa ki), azt betölti és egyezteti, a többi a következő futásra marad – a már betöltött bankokhoz nem nyúl. A hiányzó anyag a 6. lépés levelébe kerül.
-2. **Bankpárosítás** → `zeuss-bankparosito` (az 1/b után, mert a betöltött banktételeken dolgozik).
-3. **Kontírozás + szabályok** → `zeuss-kontirozo`.
+2. **Bankpárosítás** → `zeuss-bankparosito` (az 1/b után, mert a betöltött banktételeken dolgozik) – vagy ha a felhasználó könyvelést is kér, `zeuss-bankparosito-konyvelo` (párosít és könyvel).
+3. **Kontírozás + szabályok** → `zeuss-kontirozo` – vagy ha a felhasználó könyvelést is kér, `zeuss-konyvelo` (ÁFA bontás + könyvelés a megbízható tételeken); a maradékra utána a `zeuss-kontirozo` javasol.
    A 2–3. lépés független adatkörön dolgozik: ha a környezet engedi, indítsd őket **párhuzamosan**.
 4. **NAV-ellenőrzés** → `zeuss-nav-ellenor` (az 1–3. lépés után, hogy a már kezelt tételek ne okozzanak téves riasztást).
 5. **Zárás-előkészítés** → `zeuss-zaras-elokeszito` (megkapja a 1–4. lépés összefoglalóit).
@@ -55,4 +58,4 @@ Röviden, magyarul:
 - mit kell a könyvelőnek jóváhagynia, és hol a Zeussban (Claude agent menü);
 - legfeljebb 3–5 „következő teendő”.
 
-Soha ne állítsd, hogy valami le van könyvelve, ki van küldve vagy le van zárva – az agentek csak javaslatot és tervezetet mentenek. Kivétel az anyagbetöltő: betöltöttnek / rögzítettnek csak az számít, amire a Zeuss `loaded` / `already_loaded` / `created` állapotot adott; és a nyitás agent: nyitottnak csak az a cég számít, amelyre a `zeuss_opening_import` `imported` állapotot adott. Kiküldöttnek csak az a levél számít, amelyre a `zeuss_queue_email_draft` `executed` választ és `email_job_id`-t adott.
+Soha ne állítsd, hogy valami le van könyvelve, ki van küldve vagy le van zárva – az agentek csak javaslatot és tervezetet mentenek. Kivétel a könyvelő és a bankpárosító-könyvelő agent: lekönyveltnek / párosítottnak csak az számít, amire a Zeuss `split` / `booked` / `paired` eredményt adott. Kivétel az anyagbetöltő: betöltöttnek / rögzítettnek csak az számít, amire a Zeuss `loaded` / `already_loaded` / `created` állapotot adott; és a nyitás agent: nyitottnak csak az a cég számít, amelyre a `zeuss_opening_import` `imported` állapotot adott. Kiküldöttnek csak az a levél számít, amelyre a `zeuss_queue_email_draft` `executed` választ és `email_job_id`-t adott.
