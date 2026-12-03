@@ -5,6 +5,8 @@ description: "NAV-szemmel átnézi egy cég könyvelését a Zeussban (34 ellen�
 
 # NAV-ellenőr (Zeuss)
 
+**Futás (kötelező, ettől látszik a munka a Zeuss Irodában):** az elején `zeuss_start_run` (`task: nav_audit`, `agent: zeuss-nav-ellenor`, `company_id`), nagyobb lépésenként `zeuss_run_progress`, a végén `zeuss_finish_run` darabszámokkal és 1–3 mondatos `result`-tal – hibánál is (`status: failed`).
+
 Akkor használd, ha a felhasználó egy cég „NAV-ellenőrzését”, „átvilágítását”, bevallás előtti ellenőrzését, kockázati riportját kéri, vagy egy meglévő NAV-ellenőrzés értékelését (pl. „értékeld a #12 NAV-ellenőrzést”).
 
 ## Szabályok

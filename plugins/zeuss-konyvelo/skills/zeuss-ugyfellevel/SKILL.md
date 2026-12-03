@@ -5,6 +5,8 @@ description: "Ügyféllevél-tervezet a Zeuss könyvelő rendszerben: hiányzó 
 
 # Ügyféllevél-tervezet (Zeuss)
 
+**Futás (kötelező, ettől látszik a munka a Zeuss Irodában):** az elején `zeuss_start_run` (`task: client_emails`, `agent: zeuss-ugyfellevel-iro`, `company_id`), nagyobb lépésenként `zeuss_run_progress`, a végén `zeuss_finish_run` darabszámokkal és 1–3 mondatos `result`-tal – hibánál is (`status: failed`).
+
 Akkor használd, ha a felhasználó azt kéri, hogy nézd meg, mi hiányzik egy vagy több ügyféltől, és írj nekik levelet. Az eszközök a `zeuss` MCP szerver `zeuss_*` eszközei.
 
 ## Szabályok

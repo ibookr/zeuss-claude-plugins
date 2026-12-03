@@ -5,6 +5,8 @@ description: "Feltöltött számlaképek kiolvasása és összevetése a NAV-ada
 
 # Számlakép-olvasó és NAV-egyeztetés (Zeuss)
 
+**Futás (kötelező, ettől látszik a munka a Zeuss Irodában):** az elején `zeuss_start_run` (`task: document_extraction`, `agent: zeuss-szamlakep-olvaso`, `company_id`), nagyobb lépésenként `zeuss_run_progress`, a végén `zeuss_finish_run` darabszámokkal és 1–3 mondatos `result`-tal – hibánál is (`status: failed`).
+
 Használd, ha a felhasználó a feltöltött számlaképek átnézését, csatolását, vagy a NAV-adatokkal való összevetését kéri.
 Ha a kérés a havi anyagok teljességéről szól (megjött-e minden, mi hiányzik, bankszámlakivonatok), a **zeuss-anyagbekeres** skill a megfelelő: az a számlával nem párosított számlaképeket ugyanígy vizsgálja, és a bankot is.
 

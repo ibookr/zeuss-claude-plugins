@@ -5,6 +5,8 @@ description: "Kontírozási javaslat bejövő számlákhoz és tanuló banki sza
 
 # Kontírozás és tanuló szabályok (Zeuss)
 
+**Futás (kötelező, ettől látszik a munka a Zeuss Irodában):** az elején `zeuss_start_run` (`task: invoice_booking`, `agent: zeuss-kontirozo`, `company_id`), nagyobb lépésenként `zeuss_run_progress`, a végén `zeuss_finish_run` darabszámokkal és 1–3 mondatos `result`-tal – hibánál is (`status: failed`).
+
 Használd, ha a felhasználó könyveletlen bejövő számlák kontírozását kéri, vagy azt, hogy milyen könyvelési szabályokat érdemes felvenni egy cégnél.
 
 ## Kontírozás

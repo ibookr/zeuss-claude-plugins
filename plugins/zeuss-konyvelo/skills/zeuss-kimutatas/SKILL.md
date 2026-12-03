@@ -5,6 +5,8 @@ description: "Tetszőleges kimutatás/riport egy cégnek a Zeuss könyvelő rend
 
 # Kimutatás készítése (Zeuss)
 
+**Futás (kötelező, ettől látszik a munka a Zeuss Irodában):** az elején `zeuss_start_run` (`task: report`, `agent: zeuss-kimutatas-keszito`, `company_id`), nagyobb lépésenként `zeuss_run_progress`, a végén `zeuss_finish_run` darabszámokkal és 1–3 mondatos `result`-tal – hibánál is (`status: failed`).
+
 Akkor használd, ha a felhasználó egy cégről kimutatást, riportot, elemzést, összehasonlítást kér. Az adatot mindig a `zeuss_*` eszközökből veszed, soha nem becsülsz.
 
 ## Adatforrások

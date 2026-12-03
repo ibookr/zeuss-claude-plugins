@@ -5,6 +5,8 @@ description: "Havi zárás átnézése a Zeuss Varázsló lépései szerint és 
 
 # Havi zárás és reggeli összefoglaló (Zeuss)
 
+**Futás (kötelező, ettől látszik a munka a Zeuss Irodában):** az elején havi zárásnál `zeuss_start_run` (`task: month_closing`, `agent: zeuss-zaras-elokeszito`, `company_id`), reggeli összefoglalónál `zeuss_start_run` (`task: office_brief`, `agent: zeuss-irodavezeto`, cég nélkül), nagyobb lépésenként `zeuss_run_progress`, a végén `zeuss_finish_run` darabszámokkal és 1–3 mondatos `result`-tal – hibánál is (`status: failed`).
+
 ## Havi zárás egy cégre
 Használd, ha a felhasználó egy cég adott havi zárásának átnézését vagy zárási jegyzőkönyvet kér.
 1. `zeuss_closing_status` (year, month) – a Varázsló lépései az adatokból: `ok` / `todo` / `warning` / `manual` / `not_examined`, tényszámokkal, a NAV-ellenőr kapcsolódó találataival, a könyvelő pipáival.

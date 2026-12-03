@@ -23,7 +23,10 @@
 - Mindig csak azokat a cégeket vizsgáljuk, amelyeket a `zeuss_list_companies` visszaad (a felhasználó Zeuss-hozzáférése); más cég adatát nem kérjük le és nem találgatjuk.
 
 ## Futások
-- Ahol létezik, a munkát `zeuss_start_run` / `zeuss_finish_run` közé tesszük, a végén darabszámokkal.
+- Minden agent a munkáját `zeuss_start_run` / `zeuss_finish_run` közé teszi: a könyvelő a Zeuss **Iroda** oldalán (MI asszisztens → Iroda) ebből látja, ki dolgozik, min, és ki végzett. `zeuss_start_run`: `task`, `agent` (a saját agentneved), `company_id` (ha egy cégről szól). Ha kaptál `run_id`-t (a feladat az Irodából jön), akkor is hívd meg: ugyanazt a futást adja vissza.
+- Nagyobb lépésenként `zeuss_run_progress` (`step`: rövid, magyar, pl. „Kivonat és főkönyv egyeztetése”; `percent`, ha becsülhető). Ne tételenként: futásonként 3–8 hívás elég. 15 perc életjel nélkül a könyvelő elakadtnak látja a kollégát; hosszú helyi munka (fájlolvasás, számolás) közben is adj jelet.
+- `zeuss_finish_run` minden esetben kell, hibánál is (`status: failed`). `stats`: darabszámok; `result`: 1–3 mondat a könyvelőnek, mi készült el, mi maradt, hol nézhető meg. Belső eszköznevek nélkül.
+- Ha ezek az eszközök vagy mezők nem érhetők el, a munka nélkülük is mehet.
 - Meglévő nyitott javaslatot / tervezetet nem duplikálunk – előbb listázzuk (`zeuss_list_match_suggestions`, `zeuss_list_booking_suggestions`, `zeuss_list_rule_suggestions`, `zeuss_list_email_drafts`, a `zeuss_collection_status` korábbi agent-levelei).
 
 ## Nyelv és forma
