@@ -6,7 +6,7 @@ Claude könyvelő-asszisztens a **Zeuss** könyvelő rendszerhez. Szakterületen
 ```
 /plugin install zeuss-konyvelo --marketplace ibookr/zeuss-claude-plugins
 ```
-Régebbi Claude Code-on: `/plugin marketplace add ibookr/zeuss-claude-plugins`, majd `/plugin install zeuss-konyvelo@zeuss`. A használathoz a `zeuss` MCP szerver is kell (lásd lent: MCP kapcsolat).
+Régebbi Claude Code-on: `/plugin marketplace add ibookr/zeuss-claude-plugins`, majd `/plugin install zeuss-konyvelo@zeuss`. A Zeuss-kapcsolatot a plugin hozza magával, első használatkor a Zeuss-fiókoddal kell belépni (lásd lent: MCP kapcsolat).
 
 ## Összetevők
 
@@ -57,18 +57,31 @@ Régebbi Claude Code-on: `/plugin marketplace add ibookr/zeuss-claude-plugins`, 
 - Minden szám a Zeussból jön; amit nem lát biztosan, azt az agent kihagyja.
 
 ## MCP kapcsolat
-A plugin a **`zeuss` nevű MCP szervert** használja, amely a Claude desktop alkalmazásban helyben fut (stdio). A plugin szándékosan **nem** hoz saját `.mcp.json`-t, mert az azonos nevű szerver ütközne a már beállítottal, és a hozzáférés felhasználónként külön van.
+A plugin egyetlen MCP szervert deklarál ([`.mcp.json`](.mcp.json)): a Zeuss saját, távoli szerverét, a `zeuss`-t (`https://zeuss.hu/app/agent_api/mcp`). Külön telepíteni vagy beállítani nem kell semmit, és a plugin nem kér és nem tárol jelszót vagy tokent.
 
-Új kollégánál:
-1. Állítsd be a `zeuss` MCP szervert a Claude desktopban a Zeuss telepítési útmutatója szerint, a saját Zeuss-hozzáféréseddel.
-2. A szerver neve legyen pontosan `zeuss`, és az eszközök neve `zeuss_*` – a skillek és az agentek ezekre hivatkoznak.
-3. Az írási eszközök (`zeuss_start_run`, `zeuss_save_*`, `zeuss_audit_run`, `zeuss_audit_assess`, `zeuss_closing_save`, `zeuss_save_office_brief`, `zeuss_save_email_draft`, `zeuss_save_report`, `zeuss_save_document_extraction`, `zeuss_save_bank_statement_link`) a felhasználó Zeuss-jogosultságától függenek. A `zeuss_queue_email_draft` (levélküldés) külön küldési jogosultságot kér, amelyet a Zeuss MCP szerver beállításánál lehet engedélyezni (MCP szerver ≥ 1.9.0). Az anyagbetöltő eszközei (`zeuss_load_bank_statement`, `zeuss_create_foreign_invoice`) az „anyagbetöltés” (`load`) jogot kérik (MCP szerver ≥ 1.12.0, Agent API ≥ 1.9.0). A nyitás eszközei (`zeuss_opening_import`, `zeuss_opening_upload_file`) a „nyitás” (`open`) jogot kérik (MCP szerver ≥ 1.17.0, Agent API ≥ 1.14.0). Az önálló könyvelés eszközei (`zeuss_auto_booking_split`, `zeuss_auto_booking_book`, `zeuss_bank_auto_pair`, `zeuss_bank_auto_book`) az „önálló könyvelés” (`auto`) jogot kérik (MCP szerver ≥ 1.18.0, Agent API ≥ 1.17.0). Ha valamelyik hiányzik, az agent a javaslatot szövegben adja vissza.
+- **Belépés:** első használatkor a Claude megnyitja a Zeuss belépő oldalát a böngészőben (OAuth). Ott a saját Zeuss-fiókoddal lépsz be, és jóváhagyod a kapcsolatot.
+- **Jogosultság:** a kapcsolat csak azokat a cégeket látja, amelyeket a Zeuss-fiókod, és csak azt írhatja, amit a könyvelőiroda a Zeussban (MI kapcsolat) engedélyezett. Ha egy jog hiányzik, az eszköz nem látszik, és az agent a javaslatot szövegben adja vissza.
+- **Visszavonás:** a Zeussban az MI kapcsolat oldalon bármikor.
+
+### A szerver eszközei (83)
+
+| Jogosultság | Eszközök |
+|---|---|
+| olvasás (`read`) | `zeuss_list_companies`, `zeuss_company_overview`, `zeuss_work_queue`, `zeuss_list_bank_items`, `zeuss_get_bank_item`, `zeuss_invoice_candidates`, `zeuss_invoice_combinations`, `zeuss_posting_context`, `zeuss_list_posting_suggestions`, `zeuss_list_match_suggestions`, `zeuss_list_invoices`, `zeuss_get_invoice`, `zeuss_list_partners`, `zeuss_partner_history`, `zeuss_ledger_accounts`, `zeuss_client_contact`, `zeuss_open_issues`, `zeuss_list_email_drafts`, `zeuss_ai_notes`, `zeuss_chat_list`, `zeuss_office_chat`, `zeuss_collection_status`, `zeuss_analytics_invoices`, `zeuss_analytics_cashflow`, `zeuss_analytics_aging`, `zeuss_analytics_ledger_balances`, `zeuss_list_reports`, `zeuss_closing_status`, `zeuss_office_overview`, `zeuss_booking_queue`, `zeuss_list_booking_suggestions`, `zeuss_rule_candidates`, `zeuss_list_rule_suggestions`, `zeuss_list_documents`, `zeuss_get_document`, `zeuss_processing_queue`, `zeuss_processing_status`, `zeuss_bank_file_preview`, `zeuss_bank_reconciliation`, `zeuss_list_foreign_invoices`, `zeuss_opening_status`, `zeuss_opening_file_preview`, `zeuss_auto_booking_status`, `zeuss_bank_auto_pairing`, `zeuss_bank_auto_unbooked`, `zeuss_audit_checks`, `zeuss_audit_runs`, `zeuss_audit_get_run` |
+| javaslat és tervezet mentése, ellenőrzés futtatása (`suggest`) | `zeuss_start_run`, `zeuss_finish_run`, `zeuss_save_match_suggestion`, `zeuss_save_posting_suggestion`, `zeuss_save_email_draft`, `zeuss_chat_post`, `zeuss_chat_reply`, `zeuss_collection_done`, `zeuss_save_bank_statement_link`, `zeuss_save_report`, `zeuss_closing_save`, `zeuss_save_office_brief`, `zeuss_save_booking_suggestions`, `zeuss_save_rule_suggestions`, `zeuss_save_document_extraction`, `zeuss_save_collection_result`, `zeuss_bank_statement_check`, `zeuss_processing_finish`, `zeuss_opening_check`, `zeuss_auto_booking_predict`, `zeuss_bank_auto_match`, `zeuss_audit_run`, `zeuss_audit_assess` |
+| számla nélküli banktétel könyvelése (`post`) | `zeuss_accept_posting_suggestions` |
+| párosítás véglegesítése (`pair`) | `zeuss_accept_match_suggestions` |
+| ügyféllevél kiküldése (`send`) | `zeuss_queue_email_draft` |
+| kontírozás véglegesítése (`book`) | `zeuss_accept_booking_suggestions` |
+| anyagbetöltés (`load`) | `zeuss_load_bank_statement`, `zeuss_create_foreign_invoice` |
+| nyitás (`open`) | `zeuss_opening_upload_file`, `zeuss_opening_import` |
+| önálló könyvelés (`auto`) | `zeuss_auto_booking_split`, `zeuss_auto_booking_book`, `zeuss_bank_auto_pair`, `zeuss_bank_auto_book` |
 
 ## Data handling (English)
 
-**What the plugin is.** Markdown skills and subagents only. It ships no MCP server, scripts, hooks or binaries, and it makes no network calls of its own.
+**What the plugin is.** Markdown skills and subagents only. It contains no scripts, hooks or binaries. It declares one remote MCP server, `zeuss` (`https://zeuss.hu/app/agent_api/mcp`), operated by IBOOKR, the maker of Zeuss; its tools are listed above.
 
-**Which service it talks to.** All data access goes through the user's own **Zeuss MCP server** (server name `zeuss`, tools `zeuss_*`). The user installs and configures that server separately, following Zeuss's own setup guide; the plugin never reads, stores or passes any credential. It contains no code that touches files, environment variables or keychains on the user's machine; authentication to Zeuss is handled entirely by the user's own `zeuss` MCP connection, and what the agents may write is limited by the permissions the accounting office grants to that connection in Zeuss. Zeuss is a Hungarian accounting-office system operated by IBOOKR; the server only exposes the companies that user's Zeuss account can see.
+**Which service it talks to.** All data access goes through the `zeuss` MCP server declared in `.mcp.json` (tools `zeuss_*`). The user signs in with their own Zeuss account on Zeuss's sign-in page (OAuth); Claude manages that connection, and the plugin never reads, stores or passes any credential. It contains no code that touches files, environment variables or keychains on the user's machine. What the agents may write is limited by the permissions the accounting office grants to that connection in Zeuss. Zeuss is a Hungarian accounting-office system operated by IBOOKR; the server only exposes the companies that user's Zeuss account can see.
 
 **What it reads** (from Zeuss, via `zeuss_*` tools): client companies, bank statement items, invoices and invoice images, ledger accounts, partners, open tasks and reports. This includes personal data of the accounting firm's clients and their business partners: names, e-mail addresses, postal addresses, tax numbers, bank transaction details.
 

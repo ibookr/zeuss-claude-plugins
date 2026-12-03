@@ -4,7 +4,7 @@ Claude Code / Claude desktop plugin marketplace a **Zeuss** könyvelő rendszerh
 
 | Plugin | Verzió | Leírás |
 |---|---|---|
-| [`zeuss-konyvelo`](plugins/zeuss-konyvelo) | 0.15.0 | Könyvelő-asszisztens: anyagbekérés, anyagbetöltés, nyitás, bankpárosítás, kontírozás, számlakép, NAV-ellenőr, havi zárás, ügyféllevél, kimutatás, önálló könyvelés és bankpárosítás |
+| [`zeuss-konyvelo`](plugins/zeuss-konyvelo) | 0.15.1 | Könyvelő-asszisztens: anyagbekérés, anyagbetöltés, nyitás, bankpárosítás, kontírozás, számlakép, NAV-ellenőr, havi zárás, ügyféllevél, kimutatás, önálló könyvelés és bankpárosítás |
 
 ## Telepítés
 
@@ -25,9 +25,9 @@ Frissítés később: `/plugin marketplace update zeuss`
 
 ## Előfeltétel
 
-A plugin a Zeuss rendszer **`zeuss` nevű MCP szerverén** keresztül dolgozik, ehhez Zeuss fiók és személyes agent-token kell. A beállítás lépései a [plugin leírásában](plugins/zeuss-konyvelo/README.md#mcp-kapcsolat) vannak.
+Zeuss-fiók kell hozzá. A plugin a Zeuss saját távoli MCP szerveréhez kapcsolódik (`https://zeuss.hu/app/agent_api/mcp`), első használatkor böngészős belépéssel; részletek és az eszközök listája a [plugin leírásában](plugins/zeuss-konyvelo/README.md#mcp-kapcsolat).
 
-Az agentek alapból csak javaslatot és tervezetet mentenek; véglegesen könyvelni és levelet küldeni csak a könyvelő kifejezett, kétlépcsős jóváhagyásával lehet. Két kivétel, külön token-joggal: az anyagbetöltő (`load`) és a nyitás agent (`open`) jóváhagyás nélkül ír, de csak ha a Zeuss beépített ellenőrzése hibátlan (kivonat ↔ főkönyv, illetve vevő–szállító nyitott tételek ↔ nyitó napló főkönyvi számonként); különben semmi nem kerül be.
+Az agentek alapból csak javaslatot és tervezetet mentenek; véglegesen könyvelni és levelet küldeni csak a könyvelő kifejezett, kétlépcsős jóváhagyásával lehet. Kivételek, külön jogosultsággal: az anyagbetöltő (`load`) és a nyitás agent (`open`) jóváhagyás nélkül ír, de csak ha a Zeuss beépített ellenőrzése hibátlan (kivonat ↔ főkönyv, illetve vevő–szállító nyitott tételek ↔ nyitó napló főkönyvi számonként); különben semmi nem kerül be. Az önálló könyvelő agentek (`auto`) csak a Zeuss megbízhatósági szabályán átmenő tételeket könyvelik és párosítják.
 
 ## Adatkezelés / Data handling
 
