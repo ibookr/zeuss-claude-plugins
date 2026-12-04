@@ -11,10 +11,11 @@ Akkor használd, ha a felhasználó azt kéri, hogy egy vagy több cégnél kön
 
 Eszközök: a `zeuss` MCP szerver `zeuss_*` eszközei. Közös elvek: `${CLAUDE_PLUGIN_ROOT}/skills/zeuss-iroda/references/alapelvek.md` – ez a skill az ott leírt „nem könyvelünk” elv **kifejezett kivétele**: a felhasználó döntése szerint a megbízható tételekhez nem kell jóváhagyás.
 
-## Alapszabály: csak a Saját ≥ 60% megy
-- **Megbízható** = a predikció fő oldalának (költség / árbevétel) forrása **Saját** (a cég saját, ehhez a partnerhez tartozó könyvelt előzménye), és a megbízhatóság **legalább 60%** – ugyanaz, amit a felületen a Forrás oszlop jelvénye mutat („Saját 87%”). Adatbázis, AI, Szabály vagy Nincs adat forrású tételt **soha** nem bontasz és nem könyvelsz.
+## Alapszabály: csak az megy, amit a cég MI könyvelési korlátai engednek
+- A könyvelő cégenként állítja be a Zeussban (Auto könyvelés → AI beállítások → MI könyvelési korlátok), és az eszközök `limits` mezője mutatja: milyen **forrású** (Saját / Adatbázis / AI) és legalább **hány százalékos** javaslat könyvelhető önállóan, és milyen **számlatípus** (előleg, végszámla, időszakonkénti, pénzforgalmi, EU-s, harmadik országbeli). Beállítás nélkül: **Saját, legalább 60%**, különleges számlatípus nélkül.
+- **Megbízható** = a predikció fő oldalának (költség / árbevétel) forrása és megbízhatósága megfelel a `limits`-nek – ugyanaz, amit a felületen a Forrás oszlop jelvénye mutat („Saját 87%”). Más forrású, Szabály vagy Nincs adat tételt **soha** nem bontasz és nem könyvelsz. A korlátokat nem te állítod: ha a könyvelő lazítana, a fenti oldalra irányítod.
 - A szabályt a Zeuss tételenként maga ellenőrzi (`zeuss_auto_booking_split`, `zeuss_auto_booking_book`): ami nem felel meg, az `blocked`, okkal – nem kerülöd meg, nem próbálod más úton (pl. `zeuss_accept_booking_suggestions`) lekönyvelni.
-- A bontásnál a levonható ÁFA % is saját előzményből (≥ 60%) vagy szabályból kell jöjjön.
+- A bontásnál a levonható ÁFA % is engedélyezett forrásból (a `limits` küszöbével) vagy szabályból kell jöjjön.
 - A könyvelésnél mind a négy főkönyvi szám (nettó T/K, ÁFA T/K) kitöltött, nem gyűjtőszámla, és az időszak nyitott. A predikció szerint csak részben levonható ÁFÁ-jú, még nem bontott tétel nem könyvelődik (előbb a bontás) – ez a sorrend oka.
 - A predikciót nem írod felül, főkönyvi számot nem választasz helyette: a könyvelés pontosan a predikált számokkal megy, ahogy a felület előválasztja.
 - `zeuss_accept_*`, `zeuss_queue_email_draft` – soha.
@@ -27,7 +28,7 @@ Eszközök: a `zeuss` MCP szerver `zeuss_*` eszközei. Közös elvek: `${CLAUDE_
 - `zeuss_chat_list` (`agent: konyvelo`, `status: answered`) – a könyvelő válaszai a korábbi kérdéseidre: a futás elején dolgozd fel (amit a válasz alapján megtehetsz – pl. „jó, könyveld” egy blokkolt tételre –, azt **csak akkor** teszed meg, ha a Zeuss kapuja is átengedi; különben a könyvelőé marad), majd `zeuss_chat_reply` (`close` / `ask`).
 
 ## 1. Részleges ÁFA bontás (split_items.php)
-1. **Predikció**: `zeuss_auto_booking_predict` (`stage: split`, `month`, `direction: incoming`) since nélkül → a válasz `since` értékével hívd újra, amíg `remaining` > 0. AI-szintet (`use_ai`) ne kapcsolj be: az AI forrású predikció úgysem bontható.
+1. **Predikció**: `zeuss_auto_booking_predict` (`stage: split`, `month`, `direction: incoming`) since nélkül → a válasz `since` értékével hívd újra, amíg `remaining` > 0. Az AI-szintet (`use_ai`) ne add meg: a Zeuss magától futtatja, ha a cégnél az AI forrás engedélyezett. A tiltott számlatípusokra nem fut predikció (`skipped_denied_types`).
 2. **Próba**: `zeuss_auto_booking_split` (`month`, `dry_run: true`) → `will_split` (tétel, levonható %, forrás, megbízhatóság), `blocked` (okkal), `skipped` (100%-ban levonható / nincs predikció).
 3. Nézd át a `will_split` listát: ha egy tétel nyilvánvalóan hibás (pl. a levonható % ellentmond a könyvelő megjegyzésének), hagyd ki (`item_ids` nélküle), és kérdezd meg a könyvelőt (MI chat).
 4. **Bontás**: `zeuss_auto_booking_split` ugyanazokkal a paraméterekkel, `dry_run` nélkül. Eredmény tételenként: `split` (bontva) / `unchanged` / `failed` (okkal).

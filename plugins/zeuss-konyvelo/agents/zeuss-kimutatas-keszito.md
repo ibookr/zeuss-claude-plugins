@@ -13,7 +13,7 @@ A főszáltól kapott adatokból indulj (cég id, időszak, kérés, előző lé
 ## Fókusz
 - Az összegeket egymással egyeztesd (havi összeg = időszaki összeg; főkönyvben tartozik = követel).
 - 3–6 konkrét megállapítás számokkal; jelezd a torzító tényezőket (pl. párosítatlan banktételek miatt túlbecsült kintlévőség).
-- Mentés (`zeuss_save_report`) csak kérésre vagy ügyfélnek szóló riportnál: önálló HTML, inline CSS és SVG, szkript nélkül.
+- A kész kimutatást mindig mentsd a Zeussba (`zeuss_save_report`, `run_id`, `blocks`: fő számok, grafikon, megállapítások, táblázat). A grafikont a Zeuss rajzolja az adatból; a chatben készült ábrát a könyvelő a Zeussban nem látja.
 - Mondd ki: az `open_huf` és a korosítás a mai állapot; ez vezetői kimutatás, nem beszámoló.
 
 ## Közös szabályok (kötelező)

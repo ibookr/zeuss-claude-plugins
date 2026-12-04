@@ -5,19 +5,21 @@ description: "A Zeuss Iroda oldalán kiadott feladatok feldolgozása: lekéri a 
 
 # Zeuss iroda – feladatsor
 
-A könyvelő a Zeussban (MI asszisztens → Iroda) látja az agenteket kollégaként, és ott ad nekik feladatot. A feladatot ez a skill veszi fel a főszálban, és a szakterületi agent végzi el. Olvasd el előtte: `../zeuss-iroda/references/alapelvek.md`.
+A könyvelő a Zeussban (MI asszisztens → Iroda) látja az agenteket kollégaként, és ott ad nekik feladatot. Minden kollégának saját csapata van: a sor, a futások és a kérdések csak a kapcsolat gazdájáéi. A feladatot ez a skill veszi fel a főszálban, és a szakterületi agent végzi el. Olvasd el előtte: `../zeuss-iroda/references/alapelvek.md`.
 
 ## Menet
 1. `zeuss_task_queue` → `tasks` (a legrégebbi elöl) és `answered_chats`. Ha mindkettő üres, egy mondatban mondd meg, és kész: ilyenkor ne indíts agentet, ne keress magadnak munkát. Ha az eszköz hiányzik vagy `schema_missing` hibát ad, írd meg, hogy a Zeuss Iroda még nincs bekapcsolva.
 2. Feladatonként:
-   1. `zeuss_task_claim` (`task_id`) → `run_id`. `already_claimed`: más munkamenet viszi, hagyd ki.
-   2. Indítsd el a `plugin_agent` agentet. Add át: cég id és név, `period_month`, a feladat címe (`title`), a könyvelő megjegyzése (`note`) szó szerint, a `run_id`, és hogy a feladat a Zeuss Irodából jön. Az agent a saját `zeuss_start_run` hívására ugyanezt a futást kapja vissza.
-   3. Amikor végzett: `zeuss_task_finish` (`status`, `result`). A `result` 1–3 rövid mondat a könyvelőnek: mi készült el (darabszámmal), mi maradt, hol nézhető meg a Zeussban. `failed`, ha a feladat nem készült el: az ok és a teendő. Ha az agent dolga részben készült el, és a többiről kérdezett az MI chatben, az `done`, a kérdések számával.
+   1. `zeuss_task_claim` (`task_id`) → `run_id`. `already_claimed`: más munkamenet viszi, hagyd ki. `company_busy`: a cégen épp egy másik író agent dolgozik. Ha a saját csapatod előző feladata az, annak lezárása után vedd fel; ha másik kollégáé, hagyd ki: a feladat a sorban marad, és a végén egy sorban említsd meg. Ha a válaszban `warning` van, add át az agentnek is, és tartsátok be.
+   2. Indítsd el a `plugin_agent` agentet. Add át: cég id és név, `period_month` (vagy `period_months`: a feladat az összes felsorolt hónapra együtt szól, egy eredménnyel; ne bontsd hónapokra), a feladat címe (`title`), a könyvelő megjegyzése (`note`) szó szerint, a `run_id`, és hogy a feladat a Zeuss Irodából jön. Az agent a saját `zeuss_start_run` hívására ugyanezt a futást kapja vissza.
+   3. Amikor végzett: `zeuss_task_finish` (`status`, `result`). A `result` 1–3 rövid mondat a könyvelőnek: mi készült el (darabszámmal), mi maradt, hol nézhető meg a Zeussban. `failed`, ha a feladat nem készült el: az ok és a teendő. Ha az agent dolga részben készült el, és a többiről kérdezett az MI chatben, az `done`, a kérdések számával. `report_missing`: a kimutatás még nincs a Zeussban; mentesd el az agenttel (`zeuss_save_report`, `run_id`, `blocks`), és utána zárd le.
 3. `answered_chats` (agentenként a megválaszolt kérdések száma): `zeuss_office_chat` (`status: answered`) → cégenként és agentenként egy agent, azzal a kéréssel, hogy dolgozza fel a válaszokat, és zárja le a szálakat (`zeuss_chat_reply`). Ha az adott cégre és agentre éppen feladat is van, egy futásban add át a kettőt.
-4. A végén egy rövid összefoglaló: feladatonként egy sor (kolléga · cég · eredmény).
+4. Ha a `queued_total` nagyobb volt, mint a kapott feladatok száma, kérd le újra a sort, és folytasd.
+5. A végén egy rövid összefoglaló: feladatonként egy sor (kolléga · cég · hónap · eredmény); tíznél több feladatnál darabszám, és tételesen csak a sikertelenek és a kihagyottak.
 
 ## Sorrend és párhuzamosság
 - Különböző cégek feladatai párhuzamosan futhatnak (egyszerre legfeljebb 4 agent). Ugyanannál a cégnél egyszerre csak egy agent írjon: az anyagbetöltés előbb, a párosítás és könyvelés utána, a NAV-ellenőrzés és a zárás a végén.
+- Több cégre és hónapra kiadott csomag: cégenként és hónaponként külön feladat. Egy cégnél a régebbi hónap megy először, és a következőt csak az előző lezárása után vedd fel; a cégek között haladj párhuzamosan. Egy sikertelen feladat nem állítja meg a többi céget; ha viszont egy cégnél a könyvelés egy hónapban elakadt, a későbbi hónapját is indítsd el, és a `result`-ban írd meg az előző hónap hiányát.
 - Csak azt vedd fel, amit most el is indítasz. A fel nem vett feladat a sorban marad, és a könyvelő visszavonhatja.
 - `irodavezeto` + `month_round` („Csináld meg a hónapot”): a zeuss-iroda skill 3. pontja szerinti teljes havi kör a főszálban, az agenteket te indítod. Lépésenként `zeuss_run_progress` (`run_id`, `step`, `percent`). A havi kör a könyvelő kérése, de könyvelést csak akkor végeztess a végrehajtó agentekkel (`zeuss-konyvelo`, `zeuss-bankparosito-konyvelo`), ha a megjegyzés könyvelést kér; különben a javaslatot mentők futnak.
 - `custom` feladat: a `title` / `note` mondja meg, mi a dolog. Ha nem az adott agent szakterülete, add a megfelelőnek, és a `result`-ban írd meg. Ha nem érthető, `failed`, azzal, hogy mit kell pontosítani.
