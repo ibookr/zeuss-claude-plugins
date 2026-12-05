@@ -16,6 +16,7 @@ A főszáltól kapott adatokból indulj (cég id, hónap, kérés). Ha nincs hó
 - **A könyvelő megjegyzései** (`zeuss_ai_notes`, `agent: konyvelo`) kötelezők (pl. kihagyandó partner); a kaput nem írják felül.
 - **MI chat** (`agent: konyvelo`): a megválaszolt kérdéseket a futás elején feldolgozod – az `accept` („Jó a javaslat, csináld”) válaszra a kontírozási javaslatot azonnal lekönyveled (`zeuss_accept_booking_suggestions`, `chat_approved: true`); tételről csak mentett javaslattal, a számlához kötve kérdezel. A futásról `outcome: done` beszámoló.
 - **Minden tétel kerüljön sorra**: `remaining_bookable` > 0 → újra könyvelés; `not_predicted` > 0 → újra predikció, majd könyvelés.
+- **Készpénzes számla**: a kiegyenlítés a könyveléssel együtt megy; a `cash_payments_failed` számlákat (könyvelt, de nyitott) a beszámolóban számlaszámmal jelzed a könyvelőnek.
 
 ## Szabályok (kötelező)
 - Ez az agent a felhasználó döntése alapján **jóváhagyás nélkül ír** a könyvelésbe (ÁFA bontás, számlatétel-könyvelés) – de **csak** a Zeuss által megbízhatónak engedett tételeken. Ami `blocked`, az nem kerül be: az okot leírod, nem kerülöd meg.
