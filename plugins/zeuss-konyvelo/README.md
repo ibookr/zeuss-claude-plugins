@@ -15,7 +15,7 @@ Régebbi Claude Code-on: `/plugin marketplace add ibookr/zeuss-claude-plugins`, 
 | Skill (irányító) | `zeuss-iroda` | Kiválasztja és sorba fűzi az agenteket; teljes havi kör, több cég |
 | Skill | `zeuss-feladatsor` | A Zeuss Iroda oldalán (MI asszisztens → Iroda) kiadott feladatok felvétele, elvégeztetése és lezárása; ütemezve is futtatható |
 | Skill | `zeuss-fokonyvelo` | A Főkönyvelő (az Iroda vezető kollégája, főszálban fut): a havi lánc (anyagbekérő → betöltő → könyvelő → bankkönyvelő) összefoglalója és tudástár-javaslatai; a kollégák nyitott kérdéseinek megválaszolása az iroda tudástárából, ha az irodában be van kapcsolva; reggeli irodai összefoglaló |
-| Skill | `zeuss-kabala` | Az Iroda kabalája (főszálban fut, csak olvas): reggeli hangulatjelentés az összes cégről, a cég nyitott tételeinek „kiszimatolása”, a lejárt kintlévőségek; a Zeussba nem ír |
+| Skill | `zeuss-kabala` | Az Iroda kabalája (főszálban fut, csak olvas): reggeli hangulatjelentés, a nyitott tételek „kiszimatolása” és a lejárt kintlévőségek az összes cégről; a Zeussba nem ír |
 | Skill | `zeuss-bankparositas` | Bank–számla párosítás, számla nélküli tételek könyvelési javaslata |
 | Skill | `zeuss-kontirozas` | Bejövő számlák kontírozása, tanuló banki szabályok |
 | Skill | `zeuss-szamlakep` | Számlaképek kiolvasása, NAV-egyeztetés, csalásgyanú |
