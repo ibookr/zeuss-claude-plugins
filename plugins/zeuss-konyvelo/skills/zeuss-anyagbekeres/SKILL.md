@@ -1,11 +1,11 @@
 ---
 name: "zeuss-anyagbekeres"
-description: "Könyvelési anyagok beszedése a Zeussban (zeuss_collection_status): a számlával nem párosított feltöltött számlaképek vizsgálata (valós/külföldi számla, díjbekérő, hibás feltöltés), a bankszámlakivonatok ellenőrzése a banktételes főkönyvi bankszámlák alapján, és ügyféllevél a hiányokról a Zeuss levelezőjén (email_jobs) át."
+description: "Könyvelési anyagok beszedése a Zeussban (zeuss_collection_status): a számlával nem párosított feltöltött számlaképek vizsgálata (valós/külföldi számla, díjbekérő, hibás feltöltés), a bankszámlakivonatok ellenőrzése a banktételes főkönyvi bankszámlák alapján, a bank utáni kérdések (számla nélküli terhelések, tisztázandó jóváírások), és ügyféllevél a hiányokról – kérésre a lejárt számlákról is – a Zeuss levelezőjén (email_jobs) át."
 ---
 
 # Anyagbekérés – könyvelési anyagok beszedése (Zeuss)
 
-Akkor használd, ha a felhasználó azt kéri, hogy nézd meg, megjött-e minden anyag a hónapra, mi hiányzik vagy hibás a feltöltések közül, vagy kérd be a hiányzó anyagokat (bankszámlakivonat, számla, díjbekérő helyett végszámla).
+Akkor használd, ha a felhasználó azt kéri, hogy nézd meg, megjött-e minden anyag a hónapra, mi hiányzik vagy hibás a feltöltések közül, vagy kérd be a hiányzó anyagokat (bankszámlakivonat, számla, díjbekérő helyett végszámla), vagy ügyféllevelet kér arról, mi hiányzik és mi tisztázandó (számla nélküli banktételek, jóváírások, lejárt számlák). Ügyféllevél csak ezzel a skillel készül: cégenként és hónaponként egy levél.
 Eszközök: a `zeuss` MCP szerver `zeuss_*` eszközei. Közös elvek: `${CLAUDE_PLUGIN_ROOT}/skills/zeuss-iroda/references/alapelvek.md`.
 
 ## 0. Cégek és hónap
@@ -86,7 +86,7 @@ Fájlonként (`invoice_files.unpaired`):
 4. **Hiány:** amelyik szükséges főkönyvi bankszámlához nincs a hónapra `statement` → hiányzó kivonat (bank, pénznem, főkönyvi szám, időszak). A tranzakciós lista és a Számlázz.hu banki szinkron egymagában nem pótolja a PDF kivonatot – kivonat nélkül nincs banktétel-import.
 
 ## 5. Kell-e levél?
-Ügyfélnek szóló tétel: **kép nélküli számla (`invoices_without_file`)**; hiányzó bankszámlakivonat; más cég tévesen feltöltött kivonata; díjbekérő végszámla nélkül; hibás/olvashatatlan/hiányos/rossz helyre tett feltöltés; nem a céghez tartozó dokumentum; NAV-ban nem szereplő magyar számla (a kiállítónál tisztázandó).
+Ügyfélnek szóló tétel: **kép nélküli számla (`invoices_without_file`)**; hiányzó bankszámlakivonat; más cég tévesen feltöltött kivonata; díjbekérő végszámla nélkül; hibás/olvashatatlan/hiányos/rossz helyre tett feltöltés; nem a céghez tartozó dokumentum; NAV-ban nem szereplő magyar számla (a kiállítónál tisztázandó); számla nélküli terhelés és tisztázandó jóváírás (5/b).
 Csak a könyvelőnek szól (a levélbe NEM kerül, az `agent_note`-ba igen): csatolandó, NAV-ban meglévő számla; külföldi számla rögzítése; duplikátum; főkönyvi bankszámla nélküli banktétel; bizonytalan hozzárendelés.
 
 Ha nincs ügyfélnek szóló tétel → nincs levél; az összefoglalóban írd, hogy a hónap anyaga rendben (a `zeuss_save_collection_result` `missing_count = 0`-val a hónap nem jóváhagyott tervezetét a Zeuss magától elveti).
@@ -96,7 +96,14 @@ Ha nincs ügyfélnek szóló tétel → nincs levél; az összefoglalóban írd,
 - Van nyitott, kézzel nem szerkesztett tervezet (`month_letters.live_drafts`, `edited_by_user = false`) → a Zeuss ugyanazt a levelet írja felül (`action: updated`, ugyanaz az id) – nem keletkezik második.
 - A nyitott tervezetet a könyvelő kézzel átírta (`edited_by_user = true`) → a Zeuss nem írja felül, csak megjegyzést tesz rá (`kept_edited`); az összefoglalóban jelezd, hogy a könyvelő nézze át.
 - A hónapra már ment ki levél (`month_letters.sent`), és még mindig hiányzik valami → új levél jön létre: **emlékeztető**. Elején hivatkozz az előzőre („{dátum}-i levelünkben kértük … – az alábbiak még nem érkeztek meg”), és köszönd meg, ami azóta megjött. A kiküldött levél nem változik.
-**Teljes havi kör részeként** (zeuss-iroda) ne ments tervezetet: add vissza a tételeket a főszálnak, és a kör végi ügyféllevél tartalmazza őket (ügyfelenként egy levél).
+**Teljes havi kör / havi lánc részeként** is mentsd a tervezetet. Ha a kör végén (a bank párosítása után) újra elindítanak, ugyanazt a levelet frissíted, immár a bank utáni kérdésekkel (5/b) – így az ügyfél egy levelet kap.
+
+## 5/b. Bank utáni kérdések (számla nélküli terhelések, tisztázandó jóváírások)
+Akkor nézd, ha a hónapban már van banktétel. A párosítás előtt sok tétel még csak „nyitott”: ilyenkor csak azt kérdezd, amire biztosan nem lesz számla.
+1. `zeuss_open_issues` (ha a felhasználó dátumot ad: `as_of`) → a cég nyitott, ügyfélnek szóló tételei.
+2. **Számla nélküli terhelés** (kiadás, amihez nincs számla és nem bankköltség / adó / bér / átvezetés): előbb `zeuss_invoice_candidates` (szükség esetén `zeuss_invoice_combinations`). Ha van illő nyitott számla → nem az ügyfél dolga, az `agent_note`-ba: „párosítani kell”. Ha nincs → a levélbe: dátum, összeg, kedvezményezett, közlemény – kérjük a számlát feltölteni, vagy írja meg, mi volt.
+3. **Tisztázandó jóváírás** (bevétel, amihez nincs kimenő számla): ugyanígy előbb a jelöltek; ha nincs → a levélbe: mire kapta (előleg? kölcsön? visszatérítés?). Kapott előlegnél kérdezd meg, kiállította-e az előlegszámlát.
+4. A párosítási és könyvelési zsargon (párosítás, főkönyv, kódszó) nem kerül a levélbe.
 
 ## 6. Levéltervezet
 1. `zeuss_client_contact` → címzettek (csak az `emails` címek), megszólítás, aláírás.
@@ -107,11 +114,22 @@ Ha nincs ügyfélnek szóló tétel → nincs levél; az összefoglalóban írd,
    - **Díjbekérők**: fájlnév, partner, összeg → „ha kifizette, kérjük, töltse fel a végszámlát a Bejövő számlák mappába”;
    - **Újra feltöltendő fájlok**: fájlnév + ok (olvashatatlan, csak az első oldal, nem a cég nevére szól…) → ugyanabba a mappába, ahová eredetileg feltöltötte;
    - **Tisztázandó számlák**: partner, számlaszám, összeg – „a NAV-ban nem látjuk, kérjük, egyeztessen a kiállítóval”;
+   - **Számla nélküli terhelések** (5/b): dátum, összeg, kedvezményezett, közlemény → számla a Bejövő számlák mappába, vagy rövid válasz, mi volt;
+   - **Tisztázandó jóváírások** (5/b): dátum, összeg, befizető, közlemény → rövid válasz, mire érkezett (ha számla tartozik hozzá: Kimenő számlák mappa);
    → záró mondat: „A dokumentumokat a Zeuss Dokumentumok felületén ({upload_targets.page}) a fenti mappákba kérjük feltölteni, legkésőbb {határidő}-ig.” → köszönet → aláírás.
    **Tilos:** „küldje el e-mailben”, „válaszoljon erre a levélre a csatolmánnyal”, „csatolja” – anyagot e-mailben soha nem kérünk. Kérdésre (pl. „volt-e mozgás a számlán”, „céges költség-e”) válaszolhat e-mailben, de a dokumentumot akkor is a Zeussba töltse fel.
    Határidő: egységesen a hónap ÁFA-/zárási határideje előtti munkanap, vagy amit a felhasználó mond; minden levélben ugyanaz a formátum (ÉÉÉÉ.HH.NN.).
    Ügyfélnek nincs belső zsargon (párosítás, főkönyvi szám, OCR, import).
-3. `zeuss_save_email_draft`: `period_month` (a vizsgált hónap, ÉÉÉÉ-HH – mindig), `reason_codes` (`missing_invoice_file`, `missing_bank_statement`, `unmatched_invoice_file`, `faulty_upload`, `clarification`), `agent_note` a könyvelőnek (a csak neki szóló tételek, és mit hagytál ki szándékosan).
+3. `zeuss_save_email_draft`: `period_month` (a vizsgált hónap, ÉÉÉÉ-HH – mindig), `run_id` (ha van futás), `reason_codes` (`missing_invoice_file`, `missing_bank_statement`, `unmatched_invoice_file`, `faulty_upload`, `bank_without_invoice`, `clarification`), `related` (`bank_item_ids`, `invoice_ids`, ha van), `agent_note` a könyvelőnek (a csak neki szóló tételek, és mit hagytál ki szándékosan).
+4. **A levél a Zeussba kerül, nem a chatbe**: a válaszodba csak a tervezet id-je, az `action` (`created` / `updated` / `kept_edited`), a tárgy, a címzett és blokkonként a tételek száma kerül. A levél szövegét csak akkor add vissza, ha a mentés nem sikerült (és mondd meg, miért).
+
+## 6/b. Lejárt számlák levele (Iroda: „Levéltervezet a lejárt számlákról”, vagy kérésre)
+Nem havi levél: a teljes kért időszakról (vagy a mai állapotról) szól, ezért `period_month` nélkül mentsd.
+1. `zeuss_open_issues` (`as_of`, ha van dátum) → lejárt vevői és szállítói számlák.
+2. Számlánként, mielőtt számon kérnéd: ha van `possible_unmatched_payment`, vagy a `zeuss_invoice_candidates` / `zeuss_invoice_combinations` szerint a pénz már megjött / kiment → **nem** az ügyfélnek szól, hanem az `agent_note`-ba: „párosítani kell”. Részfizetésnél írd meg, mennyi érkezett és mennyi maradt nyitva.
+3. Előtte nézd meg az `open_email_drafts`-ot (`zeuss_collection_status`): ha ugyanerről már van nyitott tervezet, ne duplikáld – jelezd.
+4. `zeuss_client_contact` → levél: megszólítás → egy mondat a célról → „Lejárt vevői számlák (tájékoztatásul)” és/vagy „Lejárt szállítói számlák” blokk (partner, számlaszám, kelte, határidő, nyitott összeg) → köszönet → aláírás. A megjegyzésben kért szűrést (pl. összeghatár) alkalmazd.
+5. `zeuss_save_email_draft` (`reason_codes`: `overdue_receivable` / `overdue_payable`, `related.invoice_ids`, `agent_note`), majd `zeuss_save_collection_result` itt **nem** kell (az a havi anyagé).
 
 ## 7. Kiküldés a Zeuss levelezőjével (email_jobs)
 - A tervezetet a könyvelő a **Claude agent → Ügyféllevelek** oldalon (`/app/agent_api/collection_letters.php`, minden cég egy helyen) a **„Küldés a Zeuss levelezőjével”** gombbal teszi az `email_jobs` sorba – ez az alapút, ütemezett vagy agentből indított futásnál mindig ez.
@@ -124,7 +142,7 @@ Ha nincs ügyfélnek szóló tétel → nincs levél; az összefoglalóban írd,
 ## 7/b. Eredmény a Havi irányítópultra (minden cégnél, minden futásban)
 Cégenként a végén `zeuss_save_collection_result` (`month`, `missing_count`, `breakdown`, `draft_id`, rövid `note`) – ez adja a Varázsló → Havi irányítópult „Könyvelési anyagok” oszlopát, mindig az utolsó futás állapotával (a hiányszám a hónap levelére mutat):
 - `missing_count` = az ügyféltől még hiányzó / hibás tételek száma (a könyvelő megjegyzése miatt nem kért tétel nem számít bele): kép nélküli számlák + hiányzó kivonatok + hibás / újra feltöltendő fájlok + végszámla nélküli díjbekérők + tisztázandó tételek (a levél tételei). A csak könyvelőnek szóló teendő (csatolandó NAV-számla, külföldi számla rögzítése, duplikátum) **nem** hiány.
-- `breakdown`: `missing_invoice_files`, `missing_bank_statements`, `faulty_uploads`, `proformas_without_final`, `clarifications`.
+- `breakdown`: `missing_invoice_files`, `missing_bank_statements`, `faulty_uploads`, `proformas_without_final`, `clarifications` (a NAV-ban nem szereplő számlák, a számla nélküli terhelések és a tisztázandó jóváírások).
 - `missing_count = 0` (zöld pipa) csak akkor menthető, ha minden kivonatköteles főkönyvi bankszámlához hozzárendelted a hónap PDF kivonatát (`zeuss_save_bank_statement_link`, `kind: statement`) – különben a Zeuss visszadobja. Az anyagbetöltő (`zeuss-anyagbetolto`) nem vár a 0-ra: a már hozzárendelt kivonatokat bankonként betölti, ezért a megérkezett kivonatot akkor is rendeld hozzá a bankszámlához, ha a hónapból más még hiányzik.
 - „Teljes havi kör” része, ütemezett futás, csak helyzetkép – mindig mentsd.
 

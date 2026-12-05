@@ -14,14 +14,14 @@ Régebbi Claude Code-on: `/plugin marketplace add ibookr/zeuss-claude-plugins`, 
 |---|---|---|
 | Skill (irányító) | `zeuss-iroda` | Kiválasztja és sorba fűzi az agenteket; teljes havi kör, több cég |
 | Skill | `zeuss-feladatsor` | A Zeuss Iroda oldalán (MI asszisztens → Iroda) kiadott feladatok felvétele, elvégeztetése és lezárása; ütemezve is futtatható |
-| Skill | `zeuss-fokonyvelo` | A Főkönyvelő (az Iroda vezető kollégája, főszálban fut): a havi lánc (anyagbekérő → betöltő → könyvelő → bankkönyvelő) összefoglalója és tudástár-javaslatai; a kollégák nyitott kérdéseinek megválaszolása az iroda tudástárából, ha az irodában be van kapcsolva |
+| Skill | `zeuss-fokonyvelo` | A Főkönyvelő (az Iroda vezető kollégája, főszálban fut): a havi lánc (anyagbekérő → betöltő → könyvelő → bankkönyvelő) összefoglalója és tudástár-javaslatai; a kollégák nyitott kérdéseinek megválaszolása az iroda tudástárából, ha az irodában be van kapcsolva; reggeli irodai összefoglaló |
+| Skill | `zeuss-kabala` | Az Iroda kabalája (főszálban fut, csak olvas): reggeli hangulatjelentés az összes cégről, a cég nyitott tételeinek „kiszimatolása”, a lejárt kintlévőségek; a Zeussba nem ír |
 | Skill | `zeuss-bankparositas` | Bank–számla párosítás, számla nélküli tételek könyvelési javaslata |
 | Skill | `zeuss-kontirozas` | Bejövő számlák kontírozása, tanuló banki szabályok |
 | Skill | `zeuss-szamlakep` | Számlaképek kiolvasása, NAV-egyeztetés, csalásgyanú |
 | Skill | `zeuss-nav-ellenor` | 34 pontos NAV-szemű átvilágítás és értékelés |
-| Skill | `zeuss-havi-zaras` | Havi zárás jegyzőkönyv; reggeli irodai összefoglaló |
-| Skill | `zeuss-ugyfellevel` | Ügyféllevél-tervezet a hiányzó anyagokról, kiküldés a Zeuss levelezőjével |
-| Skill | `zeuss-anyagbekeres` | Havi anyagok beszedése: nem párosított számlaképek besorolása, bankszámlakivonatok a főkönyvi bankszámlák szerint, levél a hiányokról |
+| Skill | `zeuss-havi-zaras` | Havi zárás jegyzőkönyv |
+| Skill | `zeuss-anyagbekeres` | Havi anyagok beszedése: nem párosított számlaképek besorolása, bankszámlakivonatok a főkönyvi bankszámlák szerint; ügyféllevél a hiányokról, a számla nélküli banktételekről és (kérésre) a lejárt számlákról, kiküldés a Zeuss levelezőjével |
 | Skill | `zeuss-anyagbetoltes` | Hiánytalan havi anyag betöltése: kivonatok a főkönyvi bankszámlákra, külföldi számlák rögzítése, bankegyeztetés (kivonat nyitó / záró ↔ főkönyv) |
 | Skill | `zeuss-nyitas` | Nyitás: nyitott vevő–szállító számlák + nyitó napló, majd tárgyi eszközök importja a Nyitas mappából a feltöltött fájl szerint (Zeuss sablon, Kulcs-Soft és más programok fájljai átalakítás nélkül), csak ha főkönyvi számonként egyeznek; a könyvelő döntéseit az MI chatben kéri |
 | Skill | `zeuss-kimutatas` | Kimutatások, riportok |
@@ -31,9 +31,7 @@ Régebbi Claude Code-on: `/plugin marketplace add ibookr/zeuss-claude-plugins`, 
 | Agent | `zeuss-kontirozo` | → zeuss-kontirozas |
 | Agent | `zeuss-szamlakep-olvaso` | → zeuss-szamlakep |
 | Agent | `zeuss-nav-ellenor` | → zeuss-nav-ellenor |
-| Agent | `zeuss-zaras-elokeszito` | → zeuss-havi-zaras (havi zárás) |
-| Agent | `zeuss-irodavezeto` | → zeuss-havi-zaras (reggeli összefoglaló) |
-| Agent | `zeuss-ugyfellevel-iro` | → zeuss-ugyfellevel |
+| Agent | `zeuss-zaras-elokeszito` | → zeuss-havi-zaras |
 | Agent | `zeuss-anyagbekero` | → zeuss-anyagbekeres |
 | Agent | `zeuss-anyagbetolto` | → zeuss-anyagbetoltes |
 | Agent | `zeuss-nyito` | → zeuss-nyitas |
@@ -46,7 +44,7 @@ Régebbi Claude Code-on: `/plugin marketplace add ibookr/zeuss-claude-plugins`, 
 2. bankpárosítás ∥ 3. kontírozás – párhuzamosan
 4. NAV-ellenőrzés
 5. zárás-előkészítés (az előzőek összefoglalójára építve)
-6. ügyféllevél, ha maradt kérnivaló
+6. ügyféllevél: az anyagbekérő újra lefut, és frissíti a hónap levelét, ha maradt kérnivaló
 
 ## Biztonsági elvek
 - Nincs könyvelés, levélküldés, lépés-kipipálás, szabály-bekapcsolás vagy számlamódosítás agentből.
@@ -55,7 +53,7 @@ Régebbi Claude Code-on: `/plugin marketplace add ibookr/zeuss-claude-plugins`, 
 - Ugyanígy a könyvelő és a bankpárosító-könyvelő agent (`zeuss_auto_booking_split` / `_book`, `zeuss_bank_auto_pair` / `_book`): jóváhagyás nélkül bont, könyvel és párosít, de csak a megbízható tételeken – számlatételnél a predikció Forrása **Saját** és a megbízhatóság **≥ 60%**, párosításnál a general_bank_pairing.php **Párosítható / Biztos** sora (a Zeuss párosítás előtt újraellenőrzi), banki könyvelésnél banki főkönyvi számonként az agent által tételesen ellenőrzött tétel (javított ellenoldalnál indoklással; minden ilyen könyvelés naplózva a számla nélküli könyvelési javaslatok közé). A végrehajtás a felület meglévő kódjával megy (partial_vat_split.php, book_data.php, general_bank_pairing_worker.php, process_bank_items.php). Külön „önálló könyvelés” (`auto`) jogosultság kell hozzá, amelyet a Zeuss felületén (MI kapcsolat) a könyvelőiroda ad meg.
 - Az állapot a Zeuss Varázsló → **Havi irányítópult** oldalán cégenként látszik (Könyvelési anyagok, Anyagok betöltése).
 - `zeuss_accept_*` és `zeuss_queue_email_draft` (ügyféllevél → `email_jobs`) csak a főszálból, kétlépcsősen (előnézet → kifejezett „könyveld le” / „küldd el” → confirm_code).
-- A levéltervezetet a könyvelő a felületről is kiküldheti: **Claude agent → Ügyféllevelek** (`agent_api/collection_letters.php`, minden cég egy helyen) → „Küldés a Zeuss levelezőjével”. Az anyagbekérő és az ügyféllevél-író cégenként és hónaponként ugyanazt a havi élő levelet frissíti.
+- A levéltervezetet a könyvelő a felületről is kiküldheti: **Claude agent → Ügyféllevelek** (`agent_api/collection_letters.php`, minden cég egy helyen) → „Küldés a Zeuss levelezőjével”. Cégenként és hónaponként egy havi élő levél van, ezt az anyagbekérő minden futáskor frissíti.
 - Minden szám a Zeussból jön; amit nem lát biztosan, azt az agent kihagyja.
 
 ## MCP kapcsolat

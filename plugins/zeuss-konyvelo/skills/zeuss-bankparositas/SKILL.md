@@ -22,4 +22,4 @@ Akkor használd, ha a felhasználó nyitott banktételek párosítását, „mi 
 2. `zeuss_work_queue`; tételenként `zeuss_invoice_candidates`. Ha az összeg nagyobb bármely jelöltnél: `zeuss_invoice_combinations`. Szükség esetén `zeuss_partner_history`, `zeuss_get_invoice`.
 3. Számla nélküli tételre (`suggested_task` = posting, vagy egyértelmű bankköltség/adó/bér/kamat): `zeuss_posting_context` → `zeuss_save_posting_suggestion`.
 4. `zeuss_finish_run` a darabszámokkal.
-5. A chatben: összesítés (hány biztos, hány bizonytalan, hány „nincs számla”) és a tisztázandó tételek listája. Utóbbiakhoz ajánld fel az ügyféllevelet (zeuss-ugyfellevel).
+5. A chatben: összesítés (hány biztos, hány bizonytalan, hány „nincs számla”) és a tisztázandó tételek listája. Utóbbiakhoz ajánld fel az ügyféllevelet (zeuss-anyagbekeres).

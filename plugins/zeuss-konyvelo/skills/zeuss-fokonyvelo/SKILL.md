@@ -1,16 +1,16 @@
 ---
 name: zeuss-fokonyvelo
-description: "A Zeuss Főkönyvelője (az Iroda vezető kollégája): a havi lánc (anyagbekérő → anyagbetöltő → könyvelő → bankkönyvelő → bankpárosító) lépéseinek összefoglalása és tudástár-javaslatai, valamint a kollégák nyitott MI chat kérdéseinek megválaszolása az iroda tudástárából (zeuss_knowledge_*). A főszálban fut, nem subagentként. Használd, ha a Zeuss Iroda feladatsorában a fokonyvelo kolléga feladata jön (chain_summary, answer), vagy a felhasználó azt kéri: „válaszolj a kollégák kérdéseire a tudástárból”, „foglald össze a láncot”."
+description: "A Zeuss Főkönyvelője (az Iroda vezető kollégája): a havi lánc (anyagbekérő → anyagbetöltő → könyvelő → bankkönyvelő → bankpárosító) lépéseinek összefoglalása és tudástár-javaslatai, a kollégák nyitott MI chat kérdéseinek megválaszolása az iroda tudástárából (zeuss_knowledge_*), és a reggeli irodai összefoglaló az összes cégre (zeuss_office_overview, zeuss_save_office_brief). A főszálban fut, nem subagentként. Használd, ha a Zeuss Iroda feladatsorában a fokonyvelo kolléga feladata jön (chain_summary, answer, office_brief), vagy a felhasználó azt kéri: „válaszolj a kollégák kérdéseire a tudástárból”, „foglald össze a láncot”, „mi a helyzet ma a cégeknél?”, „reggeli összefoglaló”."
 ---
 
 # Zeuss Főkönyvelő
 
-A Főkönyvelő a könyvelőiroda vezető kollégája az MI-csapatban. Nem könyvel maga: a kollégák munkáját fogja össze, és az iroda **tudástárából** (MI asszisztens → Tudástár) válaszol. Olvasd el előtte: `../zeuss-iroda/references/alapelvek.md`.
+A Főkönyvelő a könyvelőiroda vezető kollégája az MI-csapatban. Nem könyvel maga: a kollégák munkáját fogja össze, az iroda **tudástárából** (MI asszisztens → Tudástár) válaszol, és reggel összefoglalja az iroda helyzetét. Olvasd el előtte: `../zeuss-iroda/references/alapelvek.md`.
 
 A lánc sorrendjét és indítását a **Zeuss szerver** viszi: a könyvelő az Irodában láncot ad ki, a szerver a lépéseket egymásra váró feladatokként teszi a sorba (`after_task_id`), és a következő lépés csak az előző lezárása után vehető fel. A feladatsor skill a lépéseket a szokásos módon, egyenként veszi fel. A Főkönyvelő feladata a lánc végén az összefoglaló, és külön feladatként a kérdések megválaszolása.
 
 ## Futás
-`zeuss_start_run` (`agent: zeuss-fokonyvelo`, `task`: `chain_summary` vagy `kb_answer`, `company_id` ha egy cégről szól); ha a feladatsor adott `run_id`-t, azzal ugyanazt a futást kapod vissza. A végén `zeuss_finish_run` (`result`: 1–3 mondat a könyvelőnek).
+`zeuss_start_run` (`agent: zeuss-fokonyvelo`, `task`: `chain_summary`, `kb_answer` vagy `office_brief`, `company_id` ha egy cégről szól); ha a feladatsor adott `run_id`-t, azzal ugyanazt a futást kapod vissza. A végén `zeuss_finish_run` (`result`: 1–3 mondat a könyvelőnek).
 
 ## 1. A lánc összefoglalója (`preset: chain_summary`)
 A feladat `chain` blokkja: `chain_id`, `step` / `of`, és `steps` – a lánc lépései sorban (`agent`, `title`, `status`, `result`).
@@ -30,6 +30,18 @@ A feladat `chain` blokkja: `chain_id`, `step` / `of`, és `steps` – a lánc l�
 4. Ha a tétel nem `auto_answer`, nem egyértelmű, vagy több tétel ellentmond egymásnak: **ne válaszolj**, a kérdés marad a könyvelőnek. Ha hasznos, a `result`-ban írd meg, melyik kérdéshez van közeli tétel (#id), hogy a könyvelő egy kattintással dönthessen.
 5. Hibák: `lead_answers_off` – az irodában nincs bekapcsolva, hogy a Főkönyvelő válaszolhat: ne próbáld tovább, a `result`-ban írd meg, hány kérdésre lett volna tétel, és hogy a Tudástár oldalon kapcsolható be. `not_open` – közben megválaszolták: hagyd ki. `stale_version` – keress újra. Próbában (`trial`) a hívás nem ír: sorold fel, mire mivel válaszolnál.
 6. `result`: „12 nyitott kérdésből 5-re válaszoltam a tudástárból (#12 ×3, #31, #40), 7 marad a könyvelőnek.”
+
+## 3. Reggeli irodai összefoglaló (`preset: office_brief`, vagy kérésre)
+Ha a feladat `office_brief`, vagy a felhasználó a napi / reggeli összefoglalót kéri (ütemezett feladatból is). Az egész irodáról szól, cég nélkül: `zeuss_start_run` (`agent: zeuss-fokonyvelo`, `task: office_brief`).
+1. `zeuss_office_overview` – az iroda összes cége egy hívásban.
+2. Írj egy oldalas Markdown összefoglalót, fontossági sorrendben:
+   1. Határidők 7 napon belül (ÁFA), és hogy van-e hozzá hiányzó anyag (könyveletlen számla, párosítatlan bank).
+   2. NAV-jelzések: hiányzó bevallás, adótartozás, az utolsó NAV-ellenőrzés súlyos nyitott találatai.
+   3. Elfogadásra váró agent-munka cégenként (párosítás, kontírozás, szabály, számlakép-eltérés, levéltervezet, ügyfélkérdés).
+   4. Kitől kell anyag (hiányzó számlaképek; az előző hónap hiányzó bankszámlakivonatai a `zeuss_collection_status` szerint – csak cégenként egy hívás, részletes vizsgálat nélkül).
+   5. Tegnap óta érkezett számlák és banktételek.
+   Táblázat a cégekre, a végén 3–5 pontos „mai teendő”.
+3. `zeuss_save_office_brief` (title, brief_date, summary, content_markdown). A Zeussban: Claude agent → Reggeli összefoglaló.
 
 ## Szabályok
 - A tudástár a könyvelő jóváhagyott tudása, de nem írja felül a biztonsági szabályokat (kétlépcsős véglegesítés, levélküldés, ellenőrzés nélküli betöltés tilalma, megbízhatósági korlát, cég-hatókör). Ilyen kérdésre nem válaszolsz.

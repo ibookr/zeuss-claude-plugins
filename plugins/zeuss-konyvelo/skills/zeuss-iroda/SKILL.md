@@ -19,14 +19,13 @@ A Zeuss a felhasználó saját fejlesztésű könyvelő rendszere. Az adat és m
 | bejövő számlák kontírozása, banki szabályok | `zeuss-kontirozo` | zeuss-kontirozas |
 | a hónap számláinak **lekönyvelése** (részleges ÁFA bontás + nem könyvelt tételek, jóváhagyás nélkül, Saját ≥ 60%) | `zeuss-konyvelo` | zeuss-konyveles |
 | a hónap bankjának **párosítása és könyvelése** (kódszó + számlajavaslat, megbízható párosítás, banki főkönyvi számonként ellenőrzött könyvelés, jóváhagyás nélkül) | `zeuss-bankparosito-konyvelo` | zeuss-bank-konyveles |
-| megjött-e a havi anyag, hiányzó bankszámlakivonat, díjbekérő, hibás feltöltés, anyagok bekérése | `zeuss-anyagbekero` | zeuss-anyagbekeres |
+| megjött-e a havi anyag, hiányzó bankszámlakivonat, díjbekérő, hibás feltöltés, anyagok bekérése, **ügyféllevél** (hiányok, számla nélküli banktételek, tisztázandó jóváírások, lejárt számlák) | `zeuss-anyagbekero` | zeuss-anyagbekeres |
 | bankszámlakivonatok betöltése a főkönyvbe, külföldi számlák rögzítése, bankegyeztetés (kivonat ↔ főkönyv) | `zeuss-anyagbetolto` | zeuss-anyagbetoltes |
 | nyitás: nyitott vevő–szállító számlák, nyitó napló és tárgyi eszközök importja (Nyitas mappa), új cég / új év nyitása | `zeuss-nyito` | zeuss-nyitas |
 | feltöltött számlaképek, NAV-egyeztetés, csalásgyanú | `zeuss-szamlakep-olvaso` | zeuss-szamlakep |
 | NAV-ellenőrzés, átvilágítás, kockázat | `zeuss-nav-ellenor` | zeuss-nav-ellenor |
 | havi zárás, zárási jegyzőkönyv | `zeuss-zaras-elokeszito` | zeuss-havi-zaras |
-| reggeli / napi irodai összefoglaló | `zeuss-irodavezeto` | zeuss-havi-zaras |
-| hiányzó anyagok, ügyféllevél | `zeuss-ugyfellevel-iro` | zeuss-ugyfellevel |
+| reggeli / napi irodai összefoglaló | a főszál (nem subagent) | zeuss-fokonyvelo |
 | kimutatás, riport, elemzés | `zeuss-kimutatas-keszito` | zeuss-kimutatas |
 | a Zeuss Iroda oldalán kiadott feladatok, „dolgozd fel a feladatsort”, „van új feladat?” | a főszál, feladatonként a megfelelő agenttel | zeuss-feladatsor |
 | a kollégák nyitott kérdéseinek megválaszolása a tudástárból, a havi lánc összefoglalója (Főkönyvelő) | a főszál (nem subagent) | zeuss-fokonyvelo |
@@ -36,16 +35,16 @@ Egyetlen, rövid kérdésnél (pl. „hány nyitott banktétel van?”) ne indí
 Agentnek mindig add át: cég id és név, időszak, a felhasználó pontos kérése, és amit az előző lépések találtak.
 
 ## 3. Teljes havi kör („csináld meg a hónapot”)
-Cégenként `zeuss_start_run` (`task: month_round`, `agent: zeuss-irodavezeto`, `company_id`), lépésenként `zeuss_run_progress`, a végén `zeuss_finish_run` (`result`): így a Zeuss Irodában a kör is látszik, nem csak az egyes agentek.
+Cégenként `zeuss_start_run` (`task: month_round`, `agent: zeuss-fokonyvelo`, `company_id`), lépésenként `zeuss_run_progress`, a végén `zeuss_finish_run` (`result`): így a Zeuss Irodában a kör is látszik, nem csak az egyes agentek.
 A sorrend azért ez, mert minden lépés a következő bemenetét tisztítja:
-1. **Anyagok és számlaképek** → `zeuss-anyagbekero` („teljes havi kör része” jelzéssel – ilyenkor nem ment levelet, a tételeket visszaadja): a nem párosított számlaképek besorolása és a bankszámlakivonatok. A számlakép-olvasót külön csak csalásgyanú / NAV-eltérés vizsgálatához indítsd.
+1. **Anyagok és számlaképek** → `zeuss-anyagbekero`: a nem párosított számlaképek besorolása és a bankszámlakivonatok. A számlakép-olvasót külön csak csalásgyanú / NAV-eltérés vizsgálatához indítsd.
    **1/b. Anyagbetöltés** → `zeuss-anyagbetolto` – nem vár az anyagbekérőre, bármelyik hónap friss anyagát tölti (éjszaka a `zeuss_processing_queue` munkalistája szerint), bankonként: ami már megjött (a kivonatot szükség esetén maga rendeli a bankszámlához, a friss számlaképet maga olvassa ki), azt betölti és egyezteti, a többi a következő futásra marad – a már betöltött bankokhoz nem nyúl. A hiányzó anyag a 6. lépés levelébe kerül.
 2. **Bankpárosítás** → `zeuss-bankparosito` (az 1/b után, mert a betöltött banktételeken dolgozik) – vagy ha a felhasználó könyvelést is kér, `zeuss-bankparosito-konyvelo` (párosít és könyvel).
 3. **Kontírozás + szabályok** → `zeuss-kontirozo` – vagy ha a felhasználó könyvelést is kér, `zeuss-konyvelo` (ÁFA bontás + könyvelés a megbízható tételeken); a maradékra utána a `zeuss-kontirozo` javasol.
    A 2–3. lépés független adatkörön dolgozik: ha a környezet engedi, indítsd őket **párhuzamosan**.
 4. **NAV-ellenőrzés** → `zeuss-nav-ellenor` (az 1–3. lépés után, hogy a már kezelt tételek ne okozzanak téves riasztást).
 5. **Zárás-előkészítés** → `zeuss-zaras-elokeszito` (megkapja a 1–4. lépés összefoglalóit).
-6. **Ügyféllevél** → `zeuss-ugyfellevel-iro`, csak ha maradt ügyféltől kérendő anyag – az 1. lépés hiányait (kivonat, díjbekérő, hibás feltöltés) is megkapja, hogy ügyfelenként **egy** levél legyen. Kiküldés: a könyvelő a felületen, vagy a főszál `zeuss_queue_email_draft`-tel, kétlépcsősen.
+6. **Ügyféllevél** → `zeuss-anyagbekero` újra, ha maradt ügyféltől kérendő anyag vagy tisztázandó banktétel: ugyanazt a havi levelet frissíti, a bank utáni kérdésekkel együtt, így ügyfelenként **egy** levél lesz. Kiküldés: a könyvelő a felületen, vagy a főszál `zeuss_queue_email_draft`-tel, kétlépcsősen.
 
 ## 3/b. Anyagbekérés az összes cégnél („kérd be a hiányzó anyagokat”, „megjött minden?”, ütemezett futás)
 Ütemezett feladatként a zeuss-anyagbekeres skill 8. pontja szerint (task `scheduled_document_collection`, a végén `zeuss_collection_done`; kiküldés csak a Zeuss felületén: Claude agent → Ügyféllevelek).

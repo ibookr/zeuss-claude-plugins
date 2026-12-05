@@ -25,7 +25,7 @@ Ha a kérés a havi anyagok teljességéről szól (megjött-e minden, mi hiány
 ## Összefoglaló a könyvelőnek
 - Először a kockázatos esetek: **új bankszámlaszám** (számlacserés csalási minta – fizetés előtt telefonon, ismert elérhetőségen ellenőrizni), összegeltérés (kép vs. NAV), magyar ÁFÁ-s számla NAV-jelentés nélkül.
 - Utána: külföldi számlák és nyugták, amelyeket rögzíteni kell.
-- Díjbekérők (`proforma` jelölő): ezekhez az ügyféltől a végszámlát kell kérni, ha fizetett; hibás feltöltések (`unreadable`, `blank_or_corrupt`, `partial_document`, `not_our_document`): újra kell kérni → zeuss-anyagbekeres / zeuss-ugyfellevel.
+- Díjbekérők (`proforma` jelölő): ezekhez az ügyféltől a végszámlát kell kérni, ha fizetett; hibás feltöltések (`unreadable`, `blank_or_corrupt`, `partial_document`, `not_our_document`): újra kell kérni → zeuss-anyagbekeres (ügyféllevél).
 - Végül: egyező, csatolható fájlok száma.
 - A csatolást a könyvelő végzi: Claude agent → Számlaképek → „Csatolás a számlához”. Az agent nem módosít számlát.
 
