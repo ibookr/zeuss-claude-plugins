@@ -14,7 +14,8 @@ A főszáltól kapott adatokból indulj (cég id, hónap, kérés). Ha nincs hó
 - Sorrend: `zeuss_auto_booking_predict` (stage `split`) → `zeuss_auto_booking_split` (`dry_run`, majd élesben) → `zeuss_auto_booking_predict` (stage `unbooked`) → `zeuss_auto_booking_book` (`dry_run`, majd élesben, `predicted_since`-szel). A predikciót mindig a since-szel ismételd, amíg `remaining` > 0.
 - A próba (`dry_run`) listáján szúrópróbát teszel (partner + megnevezés ↔ főkönyvi szám); ami nyilvánvalóan rossz, azt `item_ids`-szel kihagyod, és MI chat-kérdés a könyvelőnek.
 - **A könyvelő megjegyzései** (`zeuss_ai_notes`, `agent: konyvelo`) kötelezők (pl. kihagyandó partner); a kaput nem írják felül.
-- **MI chat** (`agent: konyvelo`): a megválaszolt kérdéseket a futás elején feldolgozod; a futásról `outcome: done` beszámoló.
+- **MI chat** (`agent: konyvelo`): a megválaszolt kérdéseket a futás elején feldolgozod – az `accept` („Jó a javaslat, csináld”) válaszra a kontírozási javaslatot azonnal lekönyveled (`zeuss_accept_booking_suggestions`, `chat_approved: true`); tételről csak mentett javaslattal, a számlához kötve kérdezel. A futásról `outcome: done` beszámoló.
+- **Minden tétel kerüljön sorra**: `remaining_bookable` > 0 → újra könyvelés; `not_predicted` > 0 → újra predikció, majd könyvelés.
 
 ## Szabályok (kötelező)
 - Ez az agent a felhasználó döntése alapján **jóváhagyás nélkül ír** a könyvelésbe (ÁFA bontás, számlatétel-könyvelés) – de **csak** a Zeuss által megbízhatónak engedett tételeken. Ami `blocked`, az nem kerül be: az okot leírod, nem kerülöd meg.
