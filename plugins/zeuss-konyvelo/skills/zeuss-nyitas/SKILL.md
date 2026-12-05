@@ -144,6 +144,8 @@ Akkor fut, ha a Nyitas mappában van eszközlista (preview: `type: targyi_eszkoz
 A betöltött eszközöket nem tudod törölni; a könyvelő a Nyitás → Tárgyi eszköz import → Kulcs-Soft oldalon vonhatja vissza, amíg nem épül rájuk más mozgás. Ha a könyvelő a **nyitást** vonja vissza és újra betöltöd, futtasd újra a `zeuss_opening_assets_check`-et is: a nyilvántartásnak az új nyitó naplóval is egyeznie kell.
 
 ## 6. Amit a könyvelőnek kell eldöntenie – MI chat
+Kérdés előtt nézd meg a tudástárat (`zeuss_knowledge_search`, `agent: nyito`, pl. a főkönyvi számok fordítása, devizás tételek kezelése): a pontosan illő, jóváhagyott tételt alkalmazd, `zeuss_knowledge_used`. A fájl elsőbbségét és az egyeztetési kaput nem írja felül.
+
 Futás közben senkit nem kérdezel meg közvetlenül, és **nem adsz hibát ott, ahol kérdezni lehet**. A könyvelő döntését a Zeuss MI chatjében kéred (`zeuss_chat_post`, `agent: nyito`), cégenként, témánként egy szálban:
 - `after_cutoff_invoices` → `topic_key: opening:after_cutoff:<nyitás dátuma>`; a `body`-ban a számlák (szám, partner, teljesítés, összeg); `options`: „Nyitó tételként mennek (a nyitó egyenleg tartalmazza őket)” / „Könyvelésre várnak (nincsenek a nyitó egyenlegben)”; a `suggestion` az, amit az egyeztetés alátámaszt.
 - `nav_differences` `block` → `opening:nav_difference:<számlaszám>`; mit mond a fájl és mit a Zeuss.

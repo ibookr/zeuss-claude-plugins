@@ -36,6 +36,7 @@ Eszközök: a `zeuss` MCP szerver `zeuss_*` eszközei. Közös elvek: `${CLAUDE_
 - `foreign_invoice_documents` – a külföldinek kiolvasott számlaképek (`todo` / `recorded` / `failed`); csak a `todo`-val foglalkozol.
 - `summary` – darabszámok (bankok és külföldi számlák állapot szerint).
 - `ai_notes` – **a könyvelő megjegyzései ennél a cégnél** (lásd lent: „A könyvelő megjegyzései”).
+- **Tudástár** (`zeuss_knowledge_search`, `agent: anyagbetolto`): kérdezés előtt keress a partnerrel / helyzettel (pl. külföldi partner ÁFA-kezelése, bankszámla-hozzárendelés); a pontosan illő, jóváhagyott tételt alkalmazd, hívd a `zeuss_knowledge_used`-t, és hivatkozz rá (#id). A kaput nem írja felül. Részletek: `../zeuss-iroda/references/alapelvek.md` → Tudástár.
 - `chat` – **a könyvelő válaszai a korábbi kérdéseidre** (`chat.answered`) és a még nyitott kérdéseid száma (`chat.open_count`) – lásd lent: „MI chat”. A megválaszolt szálakat **a 2–3. lépés előtt** dolgozd fel.
 
 ## A könyvelő megjegyzései (`ai_notes`)

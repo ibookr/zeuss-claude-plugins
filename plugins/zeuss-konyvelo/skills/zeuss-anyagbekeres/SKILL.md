@@ -20,6 +20,7 @@ Eszközök: a `zeuss` MCP szerver `zeuss_*` eszközei. Közös elvek: `${CLAUDE_
 - `invoice_files` – a Dokumentumok közé (`file_comments`) feltöltött bejövő/kimenő számlaképek közül **csak a számlával nem párosítottak** (`unpaired`); a párosítottak csak darabszámként (`paired`). **A párosított fájlokkal nem foglalkozunk – azok rendben vannak.**
 - `banks` – mely főkönyvi bankszámlákon (`ledger_number.bank = 1`) van banktétel (`bank_ledgers_with_items`), és a feltöltött banki fájlok (`bank_files`, valamint a rossz mappába tett, kivonatnak látszó `bank_like_files_elsewhere`).
 - `ai_notes` – **a könyvelő megjegyzései ennél a cégnél** (lásd lent: „A könyvelő megjegyzései”).
+- **Tudástár** (`zeuss_knowledge_search`, `agent: anyagbekero`): kérdezés előtt keress a partnerrel / helyzettel (pl. „díjbekérőt ne kérjünk”, „ez a bankszámla megszűnt”); a pontosan illő, jóváhagyott tételt alkalmazd, hívd a `zeuss_knowledge_used`-t, és hivatkozz rá (#id). A kaput nem írja felül. Részletek: `../zeuss-iroda/references/alapelvek.md` → Tudástár.
 - `month_letters` – a hónap élő levele: `live_drafts` (nyitott tervezet, `edited_by_user` = a könyvelő kézzel átírta) és `sent` (a hónapra már kiküldött levelek). `previous_agent_emails`, `open_email_drafts` – a cég egyéb levelei.
 
 ## Három kötelező szabály (minden levélben)

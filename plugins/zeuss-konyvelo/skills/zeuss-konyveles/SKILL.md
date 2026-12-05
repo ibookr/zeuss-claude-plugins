@@ -25,6 +25,7 @@ Eszközök: a `zeuss` MCP szerver `zeuss_*` eszközei. Közös elvek: `${CLAUDE_
 - Több cégnél cégenként külön (párhuzamosítható).
 - `zeuss_start_run` (`task: auto_booking`, `company_id`), a végén `zeuss_finish_run` darabszámokkal.
 - `zeuss_ai_notes` (`agent: konyvelo`) – a könyvelő megjegyzései ennél a cégnél. Kötelező alkalmazni (pl. „a XY Kft. számláit ne könyveld, kézzel megy” → azokat kihagyod: `item_ids`-szel csak a többit adod át). A megbízhatósági kaput nem írják felül: amit a Zeuss blokkol, azt egy megjegyzés miatt sem könyveled. Ha az eszköz nincs, folytasd nélküle.
+- **Tudástár** (`zeuss_knowledge_search`, `agent: konyvelo`): kérdezés előtt keress a partnerrel / helyzettel (pl. partner főkönyvi száma, ÁFA-levonás aránya); a pontosan illő, jóváhagyott tételt alkalmazd, hívd a `zeuss_knowledge_used`-t, és hivatkozz rá (#id). A kaput nem írja felül. Részletek: `../zeuss-iroda/references/alapelvek.md` → Tudástár.
 - `zeuss_chat_list` (`agent: konyvelo`, `status: answered`) – a könyvelő válaszai a korábbi kérdéseidre: a futás elején dolgozd fel (amit a válasz alapján megtehetsz – pl. „jó, könyveld” egy blokkolt tételre –, azt **csak akkor** teszed meg, ha a Zeuss kapuja is átengedi; különben a könyvelőé marad), majd `zeuss_chat_reply` (`close` / `ask`).
 
 ## 1. Részleges ÁFA bontás (split_items.php)

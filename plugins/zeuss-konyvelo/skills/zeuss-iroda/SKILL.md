@@ -29,6 +29,7 @@ A Zeuss a felhasználó saját fejlesztésű könyvelő rendszere. Az adat és m
 | hiányzó anyagok, ügyféllevél | `zeuss-ugyfellevel-iro` | zeuss-ugyfellevel |
 | kimutatás, riport, elemzés | `zeuss-kimutatas-keszito` | zeuss-kimutatas |
 | a Zeuss Iroda oldalán kiadott feladatok, „dolgozd fel a feladatsort”, „van új feladat?” | a főszál, feladatonként a megfelelő agenttel | zeuss-feladatsor |
+| a kollégák nyitott kérdéseinek megválaszolása a tudástárból, a havi lánc összefoglalója (Főkönyvelő) | a főszál (nem subagent) | zeuss-fokonyvelo |
 
 Javaslat vagy végrehajtás? Ha a felhasználó **könyvelést / párosítást kér** („könyveld le”, „párosítsd és könyveld”), a végrehajtó agent kell (`zeuss-konyvelo`, `zeuss-bankparosito-konyvelo`); ha javaslatot, átnézést vagy „mi ez a tétel” kérdést, a javaslatot mentő agent (`zeuss-kontirozo`, `zeuss-bankparosito`). Ha a végrehajtó eszközök (`zeuss_auto_booking_*`, `zeuss_bank_auto_pair` / `_book`) nincsenek a környezetben, a végrehajtó agent próbát futtat és jelzi, hogy „önálló könyvelés” jog kell.
 Egyetlen, rövid kérdésnél (pl. „hány nyitott banktétel van?”) ne indíts agentet – kérdezd le közvetlenül.

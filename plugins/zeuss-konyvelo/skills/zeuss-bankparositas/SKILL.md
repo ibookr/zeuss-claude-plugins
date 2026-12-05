@@ -18,6 +18,7 @@ Akkor használd, ha a felhasználó nyitott banktételek párosítását, „mi 
 
 ## Lépések
 1. `zeuss_start_run` (task: bank_invoice_matching); `zeuss_ai_notes` (`agent: konyvelo`) → a könyvelő megjegyzései ennél a cégnél (pl. „a tulajdonosi kölcsön utalásai a 4621-re”). A javaslatokban alkalmazd, az indoklásban hivatkozz rájuk; csak javaslat marad. Ha az eszköz nincs, folytasd nélküle.
+   Tudástár: bizonytalan tételnél előbb `zeuss_knowledge_search` (`agent: bankparosito`, partnernév / adószám); a pontosan illő, jóváhagyott tételt alkalmazd, `zeuss_knowledge_used`, és hivatkozz rá (#id) az indoklásban. Lásd: `../zeuss-iroda/references/alapelvek.md` → Tudástár.
 2. `zeuss_work_queue`; tételenként `zeuss_invoice_candidates`. Ha az összeg nagyobb bármely jelöltnél: `zeuss_invoice_combinations`. Szükség esetén `zeuss_partner_history`, `zeuss_get_invoice`.
 3. Számla nélküli tételre (`suggested_task` = posting, vagy egyértelmű bankköltség/adó/bér/kamat): `zeuss_posting_context` → `zeuss_save_posting_suggestion`.
 4. `zeuss_finish_run` a darabszámokkal.
