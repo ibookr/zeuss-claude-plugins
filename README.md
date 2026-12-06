@@ -4,7 +4,7 @@ Claude Code / Claude desktop plugin marketplace a **Zeuss** könyvelő rendszerh
 
 | Plugin | Verzió | Leírás |
 |---|---|---|
-| [`zeuss-konyvelo`](plugins/zeuss-konyvelo) | 0.21.0 | Könyvelő-asszisztens: anyagbekérés, anyagbetöltés, nyitás, bankpárosítás, kontírozás, számlakép, NAV-ellenőr, havi zárás, ügyféllevél, kimutatás, önálló könyvelés és bankpárosítás |
+| [`zeuss-konyvelo`](plugins/zeuss-konyvelo) | 0.21.1 | Könyvelő-asszisztens: anyagbekérés, anyagbetöltés, nyitás, bankpárosítás, kontírozás, számlakép, NAV-ellenőr, havi zárás, ügyféllevél, kimutatás, önálló könyvelés és bankpárosítás |
 
 ## Telepítés
 

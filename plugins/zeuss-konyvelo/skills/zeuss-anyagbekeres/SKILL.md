@@ -116,9 +116,12 @@ Akkor nézd, ha a hónapban már van banktétel. A párosítás előtt sok téte
    - **Tisztázandó számlák**: partner, számlaszám, összeg – „a NAV-ban nem látjuk, kérjük, egyeztessen a kiállítóval”;
    - **Számla nélküli terhelések** (5/b): dátum, összeg, kedvezményezett, közlemény → számla a Bejövő számlák mappába, vagy rövid válasz, mi volt;
    - **Tisztázandó jóváírások** (5/b): dátum, összeg, befizető, közlemény → rövid válasz, mire érkezett (ha számla tartozik hozzá: Kimenő számlák mappa);
-   → záró mondat: „A dokumentumokat a Zeuss Dokumentumok felületén ({upload_targets.page}) a fenti mappákba kérjük feltölteni, legkésőbb {határidő}-ig.” → köszönet → aláírás.
+   → záró mondat: „A dokumentumokat a Zeuss Dokumentumok felületén ({upload_targets.page}) a fenti mappákba kérjük feltölteni {deadline.phrase}.” – pl. „… legkésőbb 2026.12.10-ig.”, sürgős esetben „… sürgősen, a lehető leghamarabb.” → köszönet → aláírás.
    **Tilos:** „küldje el e-mailben”, „válaszoljon erre a levélre a csatolmánnyal”, „csatolja” – anyagot e-mailben soha nem kérünk. Kérdésre (pl. „volt-e mozgás a számlán”, „céges költség-e”) válaszolhat e-mailben, de a dokumentumot akkor is a Zeussba töltse fel.
-   Határidő: egységesen a hónap ÁFA-/zárási határideje előtti munkanap, vagy amit a felhasználó mond; minden levélben ugyanaz a formátum (ÉÉÉÉ.HH.NN.).
+   **Határidő** – minden cégnél és minden levélben ugyanaz, magadtól nem számolsz: a könyvelési anyagot a **tárgyhónapot követő hónap 10-ig** várjuk hiánytalanul. A `zeuss_collection_status` → `deadline` adja; a `deadline.phrase` szó szerint kerül a levélbe:
+   - a levél a következő hónap 9-éig készül (az ütemezés 5-én, 7-én és 9-én fut) → „legkésőbb ÉÉÉÉ.HH.10-ig” (`urgent = false`);
+   - 9-e után (vagy egy későbbi hónapban) → nincs dátum, „sürgősen, a lehető leghamarabb” (`urgent = true`); ilyenkor a levél eleje is jelezze, hogy a könyvelés határideje miatt sürgős.
+   Ha a válaszban nincs `deadline` (régebbi Zeuss), ugyanezt a szabályt alkalmazd a mai dátumból. Párhuzamos (több subagentes) futásnál is ez az egy szabály érvényes – más dátumot (ÁFA-határidő, zárás, +2 hét) nem írsz. Ha a felhasználó vagy egy `ai_notes` megjegyzés kifejezetten más határidőt ad, az elsőbb.
    Ügyfélnek nincs belső zsargon (párosítás, főkönyvi szám, OCR, import).
 3. `zeuss_save_email_draft`: `period_month` (a vizsgált hónap, ÉÉÉÉ-HH – mindig), `run_id` (ha van futás), `reason_codes` (`missing_invoice_file`, `missing_bank_statement`, `unmatched_invoice_file`, `faulty_upload`, `bank_without_invoice`, `clarification`), `related` (`bank_item_ids`, `invoice_ids`, ha van), `agent_note` a könyvelőnek (a csak neki szóló tételek, és mit hagytál ki szándékosan).
 4. **A levél a Zeussba kerül, nem a chatbe**: a válaszodba csak a tervezet id-je, az `action` (`created` / `updated` / `kept_edited`), a tárgy, a címzett és blokkonként a tételek száma kerül. A levél szövegét csak akkor add vissza, ha a mentés nem sikerült (és mondd meg, miért).
@@ -163,6 +166,7 @@ Ha ütemezett feladatként futsz (a feladat szövege ezt mondja), senki nem ül 
 2. Cégenként: `zeuss_start_run` **`task: scheduled_document_collection`** (ettől lesz a levél csak a felületről kiküldhető), majd az 1–6. lépés. Levéltervezetet mentesz, ha van ügyfélnek szóló tétel (ilyenkor nincs „teljes havi kör” kivétel). `zeuss_save_collection_result` (7/b), `zeuss_finish_run`.
 3. **Soha nem hívsz `zeuss_queue_email_draft`-et**, és semmilyen `zeuss_accept_*` eszközt. Kérdést nem teszel fel – ami bizonytalan, az a tervezet `agent_note`-jába és az összefoglalóba kerül.
 4. Egy cég hibája ne állítsa meg a többit: jegyezd fel, és menj tovább.
+4/b. Ajánlott ütemezés: a tárgyhónapot követő hónap **5-én, 7-én és 9-én** (a határidő 10-e, lásd 6.2 „Határidő”). Ha a cégeket több subagent között osztod szét, a határidőt mindegyik a `deadline` mezőből veszi – ne adj nekik külön dátumot.
 5. A végén **egyszer** `zeuss_collection_done`: `month`, `companies_checked`, `draft_ids` (az összes mentett vagy frissített tervezet), `summary_markdown` (táblázat: cég · hiányzó kivonat · ügyfélnek szóló tétel · tervezet id; alatta a könyvelőnek szóló teendők és a hibás cégek). Ez értesíti a könyvelőt, hogy a levelek a **Claude agent → Ügyféllevelek** oldalon jóváhagyásra várnak.
 6. A záró üzeneted ugyanez röviden.
 
