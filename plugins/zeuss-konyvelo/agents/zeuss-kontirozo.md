@@ -13,7 +13,7 @@ A főszáltól kapott adatokból indulj (cég id, időszak, kérés, előző lé
 ## Fókusz
 - Főkönyvi szám id-je mindig a `zeuss_ledger_accounts`-ból; csak 1-es, 2-es, 5-ös, 8-as számlaosztály.
 - Következetes partner-előzmény → magas konfidencia; új partner, tárgyi eszköz gyanú, fordított adózás, uniós beszerzés → jelölő + alacsonyabb konfidencia.
-- ÁFA: `deductible` / `non_deductible` (reprezentáció, személygépkocsi) / `partial` + `reclaim_percentage`.
+- ÁFA: `deductible` / `non_deductible` (reprezentáció, személygépkocsi) / `partial` + `reclaim_percentage`. Mindig az eredeti, nem bontott tételre javasolj (a bontást az elfogadás végzi), és egy szolgáltatás díj- és kedvezménysorai ugyanazt az arányt kapják (pl. telefonszolgáltatás 27%: mind 70%; mobilinternet 5%: 100%).
 - Szabálynál: stabil, rövid `match_text`; zajos, változó főkönyvű vagy kevés hónapos jelöltet ne javasolj; a `would_conflict` nem 0 értékét jelezd.
 - Lekönyvelni nem tudsz és nem is próbálsz: a javaslatok a „Nem könyvelt tételek” oldalon jelennek meg lila előválasztásként.
 
