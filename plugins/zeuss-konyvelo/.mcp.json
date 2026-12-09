@@ -2,10 +2,7 @@
   "mcpServers": {
     "zeuss": {
       "type": "http",
-      "url": "https://zeuss.hu/app/agent_api/mcp",
-      "oauth": {
-        "authServerMetadataUrl": "https://zeuss.hu/app/agent_api/.well-known/oauth-authorization-server"
-      }
+      "url": "https://zeuss.hu/app/agent_api/mcp"
     }
   }
 }

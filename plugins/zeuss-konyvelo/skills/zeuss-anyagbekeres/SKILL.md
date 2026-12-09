@@ -136,11 +136,12 @@ Nem havi levél: a teljes kért időszakról (vagy a mai állapotról) szól, ez
 
 ## 7. Kiküldés a Zeuss levelezőjével (email_jobs)
 - A tervezetet a könyvelő a **Claude agent → Ügyféllevelek** oldalon (`/app/agent_api/collection_letters.php`, minden cég egy helyen) a **„Küldés a Zeuss levelezőjével”** gombbal teszi az `email_jobs` sorba – ez az alapút, ütemezett vagy agentből indított futásnál mindig ez.
+- A levelet mindig a Zeuss szervere küldi ki a saját levelezőjével; a skill semmilyen jelszót, kulcsot vagy fájlt nem olvas a felhasználó gépéről, és ilyet nem is kér.
 - A chatből (csak főszálból, a felhasználóval szemtől szemben, ha a környezetben van `zeuss_queue_email_draft`):
-  1. `zeuss_queue_email_draft` `confirm_code` nélkül → előnézet (feladó, címzett, másolat, tárgy, teljes szöveg);
+  1. `zeuss_queue_email_draft` `confirm_code` nélkül → előnézet (feladó, címzett, másolat, tárgy, teljes szöveg) – a válasz egy egyszer használható jóváhagyási azonosítót is ad (`confirm_code`), ez nem titok, csak az előnézetet köti a küldéshez;
   2. mutasd meg a felhasználónak szó szerint;
-  3. csak a kifejezett „küldd el” / „mehet” válaszára hívd újra ugyanazzal a `draft_id`-vel és a `confirm_code`-dal.
-  Subagent soha nem küld. Ha az eszköz nem érhető el (a felhasználó Zeuss-jogosultsága nem engedi a küldést), mondd meg, és add meg a tervezet linkjét.
+  3. csak a kifejezett „küldd el” / „mehet” válaszára hívd újra ugyanazzal a `draft_id`-vel és az előnézet válaszában kapott `confirm_code`-dal.
+  Subagent soha nem küld. Ha az eszköz nem érhető el (a Zeuss nem engedi a küldést ennek a felhasználónak), mondd meg, és add meg a tervezet linkjét.
 
 ## 7/b. Eredmény a Havi irányítópultra (minden cégnél, minden futásban)
 Cégenként a végén `zeuss_save_collection_result` (`month`, `missing_count`, `breakdown`, `draft_id`, rövid `note`) – ez adja a Varázsló → Havi irányítópult „Könyvelési anyagok” oszlopát, mindig az utolsó futás állapotával (a hiányszám a hónap levelére mutat):
