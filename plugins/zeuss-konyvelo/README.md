@@ -72,7 +72,7 @@ A plugin egyetlen MCP szervert deklarál ([`.mcp.json`](.mcp.json)): a Zeuss saj
 | számla nélküli banktétel könyvelése (`post`) | `zeuss_accept_posting_suggestions` |
 | párosítás véglegesítése (`pair`) | `zeuss_accept_match_suggestions` |
 | ügyféllevél kiküldése (`send`) | `zeuss_queue_email_draft` |
-| kontírozás véglegesítése (`book`) | `zeuss_accept_booking_suggestions` |
+| kontírozás véglegesítése, számlatétel módosítása (`book`) | `zeuss_accept_booking_suggestions`, `zeuss_update_invoice_items` |
 | anyagbetöltés (`load`) | `zeuss_load_bank_statement`, `zeuss_create_foreign_invoice` |
 | nyitás (`open`) | `zeuss_opening_upload_file`, `zeuss_opening_import`, `zeuss_opening_assets_import` |
 | önálló könyvelés (`auto`) | `zeuss_auto_booking_split`, `zeuss_auto_booking_book`, `zeuss_bank_auto_pair`, `zeuss_bank_auto_book` |

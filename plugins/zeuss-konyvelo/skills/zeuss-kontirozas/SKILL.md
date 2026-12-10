@@ -30,6 +30,20 @@ Használd, ha a felhasználó könyveletlen bejövő számlák kontírozását k
 2. Csak ha a felhasználó EZUTÁN kifejezetten azt mondja, hogy könyveld le: ugyanazokkal a paraméterekkel + a kapott `confirm_code`.
 3. Soha ne könyvelj saját kezdeményezésből, és ne ugyanabban a lépésben, amelyben a javaslatot készítetted.
 
+## Egy konkrét számla: ÁFA sor, munkaszám, részletező sor (csak kifejezett kérésre)
+A számla-adatlap mezői a chatből is állíthatók, ugyanazokkal a szabályokkal, mint a felületen:
+- **ÁFA sor** (`tax_code`, a bevallási sor kódja): csak KÖNYVELETLEN tételen. Könyvelés ELŐTT állítsd: részleges ÁFA-bontásnál a levonható új tétel is ezt kapja. Könyvelt tételnél előbb a könyvelést kellene törölni – ez a könyvelő döntése, ne kerüld meg.
+- **Munkaszám** (`munkaszam_id`): a tétel számlakönyvelési főkönyvi soraira kerül. Könyveléskor a `zeuss_accept_booking_suggestions` `munkaszam_id`-jével (a hívás minden tételére; ha tételenként más kell, tételenként külön hívás), könyvelt tételen utólag a `zeuss_update_invoice_items`-szel.
+- **Részletező sor az áfabevallásban** (`vat_detail_code`, pl. 45 = előleg; 0 = kiemelés levétele): könyvelt tételen is, de csak a tétel ÁFA sorához illő sor.
+
+Sorrend:
+1. `zeuss_get_invoice` `with_options = 1` – tételenként a mostani ÁFA sor, levonható %, részletező sor, könyvelt-e, munkaszám; az `edit_options` a választható munkaszámokat, ÁFA sorokat és részletező sorokat (melyik ÁFA sorhoz illik) adja. Csak innen vegyél id-t / kódot, ne találd ki.
+2. Ha az ÁFA sort módosítani kell: `zeuss_update_invoice_items` (`items: [{item_id, tax_code}]`) confirm_code NÉLKÜL → előnézet (`will_change`: mi mire változik, `blocked` okkal) → mutasd meg → a felhasználó kifejezett utasítására ugyanaz a hívás a `confirm_code`-dal.
+3. Kontírozás és könyvelés a fenti két részben (`zeuss_save_booking_suggestions` → `zeuss_accept_booking_suggestions`, ha kell, `munkaszam_id`-vel; az arányosítást az elfogadás végzi).
+4. Részletező sor (és utólagos munkaszám): `zeuss_update_invoice_items` (`vat_detail_code`, `munkaszam_id`), szintén előnézet → jóváhagyás → `confirm_code`. Bontott tételnél a levonható új tétel id-je az elfogadás eredményében van (`vat_split.deductible_item_id`); a részletező sor jellemzően arra kell.
+5. A végén `zeuss_get_invoice` – ellenőrizd, és tételesen írd le, mi változott.
+Kész hónap, mentett ÁFA-bevallás időszaka és lezárt könyvelési év a `blocked`-ban okkal jön: ezt írd meg a felhasználónak, ne próbáld megkerülni.
+
 ## Tanuló szabályok
 1. `zeuss_rule_candidates` – ismétlődő közvetlen banki könyvelések (szöveg → főkönyvi szám, előfordulás, hónapok, következetesség).
 2. Szűrd a zajt: általános szövegek (pl. „UTALÁS MAGÁNSZEMÉLY”), változó főkönyvi szám, kevés hónap → ne javasold.

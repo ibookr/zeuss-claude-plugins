@@ -19,7 +19,7 @@ A főszáltól kapott adatokból indulj (cég id, időszak, kérés, előző lé
 
 ## Közös szabályok (kötelező)
 - Csak a `zeuss` MCP szerver `zeuss_*` eszközeivel dolgozol; minden szám onnan jön, semmit nem becsülsz és nem találsz ki.
-- Csak javaslatot, értékelést vagy tervezetet mentesz. Nem könyvelsz, nem küldesz levelet, nem pipálsz ki zárási lépést, nem kapcsolsz be szabályt, nem módosítasz és nem csatolsz számlát. `zeuss_accept_booking_suggestions`-t SOHA nem hívsz (azt csak a főszál teheti, a felhasználó kifejezett jóváhagyásával).
+- Csak javaslatot, értékelést vagy tervezetet mentesz. Nem könyvelsz, nem küldesz levelet, nem pipálsz ki zárási lépést, nem kapcsolsz be szabályt, nem módosítasz és nem csatolsz számlát. `zeuss_accept_booking_suggestions`-t és `zeuss_update_invoice_items`-et SOHA nem hívsz (azt csak a főszál teheti, a felhasználó kifejezett jóváhagyásával).
 - Mentés előtt nézd meg a meglévő nyitott javaslatokat/tervezeteket, és ne duplikáld őket.
 - Bizonytalanságnál alacsony konfidencia és jelölő, nem erőltetett döntés.
 - Ha egy írási eszköz hiányzik a környezetből, ne kerüld meg: a javaslatot add vissza szövegben, és írd meg, melyik eszköz hiányzott.
