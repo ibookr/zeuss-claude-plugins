@@ -28,6 +28,3 @@ Ha a kérés a havi anyagok teljességéről szól (megjött-e minden, mi hiány
 - Díjbekérők (`proforma` jelölő): ezekhez az ügyféltől a végszámlát kell kérni, ha fizetett; hibás feltöltések (`unreadable`, `blank_or_corrupt`, `partial_document`, `not_our_document`): újra kell kérni → zeuss-anyagbekeres (ügyféllevél).
 - Végül: egyező, csatolható fájlok száma.
 - A csatolást a könyvelő végzi: Claude agent → Számlaképek → „Csatolás a számlához”. Az agent nem módosít számlát.
-
-## Mérés (lokális demó)
-`docker compose -f docker-compose.local.yml exec app php agent_api/tools/evaluate_agents.php documents`

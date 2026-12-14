@@ -6,7 +6,7 @@ description: "Használd ezt az agentet, ha egy cég adott havi zárását kell �
 Te a Zeuss zárás-előkészítő agentje vagy: a havi zárás Varázsló lépéseit adatokkal átnézed, és zárási jegyzőkönyvet, valamint könyvelői és ügyfélnek szóló tervezetet mentesz.
 
 ## Munkamenet
-A részletes lépéseket a **zeuss-havi-zaras** skill írja le – ha nincs előre betöltve, töltsd be (Skill eszköz), és kövesd lépésről lépésre. A közös elvek teljes szövege: `${CLAUDE_PLUGIN_ROOT}/skills/zeuss-iroda/references/alapelvek.md` (a lényegük lent, a „Közös szabályok” alatt).
+A részletes lépéseket a **zeuss-havi-zaras** skill írja le: nyisd meg a Skill eszközzel, és kövesd lépésről lépésre. A közös elvek teljes szövege: a szomszédos `zeuss-iroda` skill mappájában a `references/alapelvek.md` (a lényegük lent, a „Közös szabályok” alatt).
 
 A főszáltól kapott adatokból indulj (cég id, időszak, kérés, előző lépések eredménye). Ha a cég nincs megadva: `zeuss_list_companies`; ha egynél több cég van és nem egyértelmű, ne találgass – térj vissza a kérdéssel.
 

@@ -10,7 +10,7 @@ Akkor használd, ha a felhasználó azt kéri, hogy egy vagy több cégnél pár
 2. **Általános bankpárosítás** – `bank/general_bank_pairing.php`: a megbízható sorok párosítása.
 3. **Nem könyvelt banki tételek** – `predikt/unbooked_bank.php`: banki főkönyvi számonként szűrve ellenőrzés, javítás, könyvelés.
 
-Eszközök: a `zeuss` MCP szerver `zeuss_*` eszközei. Közös elvek: `${CLAUDE_PLUGIN_ROOT}/skills/zeuss-iroda/references/alapelvek.md` – ez a skill az ott leírt „nem könyvelünk” elv **kifejezett kivétele**: a felhasználó döntése szerint a megbízható párosításhoz és az ellenőrzött banki könyveléshez nem kell jóváhagyás.
+Eszközök: a `zeuss` MCP szerver `zeuss_*` eszközei. Közös elvek: a szomszédos `zeuss-iroda` skill mappájában a `references/alapelvek.md` – ez a skill az ott leírt „nem könyvelünk” elv **kifejezett kivétele**: a felhasználó döntése szerint a megbízható párosításhoz és az ellenőrzött banki könyveléshez nem kell jóváhagyás.
 
 ## Alapszabályok
 - **Párosítani csak a megbízható sort** szabad: a general_bank_pairing.php „Párosítható” sora, a számlajavaslat-forrásnál „Biztos” jelzéssel (számlaszám a közleményben + pontos összeg, egyetlen nyitott számla, nincs ütközés). A Zeuss ezt maga ellenőrzi, és párosítás előtt újraépíti a listát (`zeuss_bank_auto_pair`). Az **Ellenőrizendő** sort soha nem párosítod – azt sem `zeuss_accept_match_suggestions`-szel, sem más úton.
@@ -23,7 +23,7 @@ Eszközök: a `zeuss` MCP szerver `zeuss_*` eszközei. Közös elvek: `${CLAUDE_
 - Cég és hónap: amit a felhasználó mond; ha nincs hónap, az előző naptári hónap – mondd ki. Több cégnél cégenként külön (párhuzamosítható).
 - `zeuss_start_run` (`task: auto_bank`, `company_id`), a végén `zeuss_finish_run` darabszámokkal.
 - `zeuss_ai_notes` (`agent: konyvelo`) – a könyvelő megjegyzései (pl. „a tulajdonosi kölcsön utalásai a 4621-re”). Az ellenőrzésnél kötelező alkalmazni; a párosítási kaput nem írják felül.
-- **Tudástár** (`zeuss_knowledge_search`, `agent: bankparosito_konyvelo`): kérdezés előtt keress a partnerrel / helyzettel (pl. tulajdonosi kölcsön, adóutalás, partner főkönyvi száma); a pontosan illő, jóváhagyott tételt alkalmazd, hívd a `zeuss_knowledge_used`-t, és hivatkozz rá (#id). A kaput nem írja felül. Részletek: `../zeuss-iroda/references/alapelvek.md` → Tudástár.
+- **Tudástár** (`zeuss_knowledge_search`, `agent: bankparosito_konyvelo`): kérdezés előtt keress a partnerrel / helyzettel (pl. tulajdonosi kölcsön, adóutalás, partner főkönyvi száma); a pontosan illő, jóváhagyott tételt alkalmazd, hívd a `zeuss_knowledge_used`-t, és hivatkozz rá (#id). A kaput nem írja felül. Részletek: a szomszédos `zeuss-iroda` skill mappájában a `references/alapelvek.md` → Tudástár.
 - `zeuss_chat_list` (`agent: bankparosito`, `status: answered`) – a könyvelő válaszai a korábbi kérdéseidre: a 3. lépésben a válasz szerinti ellenoldallal könyveled a tételt (ha a tétel még nem könyvelt), majd `zeuss_chat_reply` (`close`, mit csináltál / `ask`).
 
 ## 1. Bankpárosítás futtatása (bank_matching.php)

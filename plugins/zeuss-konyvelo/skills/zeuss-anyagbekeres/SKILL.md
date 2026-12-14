@@ -6,7 +6,7 @@ description: "Könyvelési anyagok beszedése a Zeussban (zeuss_collection_statu
 # Anyagbekérés – könyvelési anyagok beszedése (Zeuss)
 
 Akkor használd, ha a felhasználó azt kéri, hogy nézd meg, megjött-e minden anyag a hónapra, mi hiányzik vagy hibás a feltöltések közül, vagy kérd be a hiányzó anyagokat (bankszámlakivonat, számla, díjbekérő helyett végszámla), vagy ügyféllevelet kér arról, mi hiányzik és mi tisztázandó (számla nélküli banktételek, jóváírások, lejárt számlák). Ügyféllevél csak ezzel a skillel készül: cégenként és hónaponként egy levél.
-Eszközök: a `zeuss` MCP szerver `zeuss_*` eszközei. Közös elvek: `${CLAUDE_PLUGIN_ROOT}/skills/zeuss-iroda/references/alapelvek.md`.
+Eszközök: a `zeuss` MCP szerver `zeuss_*` eszközei. Közös elvek: a szomszédos `zeuss-iroda` skill mappájában a `references/alapelvek.md`.
 
 ## 0. Cégek és hónap
 - **Mindig azokat a cégeket vizsgáld, amelyekhez a felhasználónak hozzáférése van**: `zeuss_list_companies`. Ha a felhasználó egy céget nevez meg, csak azt; különben az összeset, cégenként külön (a cégek függetlenek, párhuzamosíthatók).
@@ -20,7 +20,7 @@ Eszközök: a `zeuss` MCP szerver `zeuss_*` eszközei. Közös elvek: `${CLAUDE_
 - `invoice_files` – a Dokumentumok közé (`file_comments`) feltöltött bejövő/kimenő számlaképek közül **csak a számlával nem párosítottak** (`unpaired`); a párosítottak csak darabszámként (`paired`). **A párosított fájlokkal nem foglalkozunk – azok rendben vannak.**
 - `banks` – mely főkönyvi bankszámlákon (`ledger_number.bank = 1`) van banktétel (`bank_ledgers_with_items`), és a feltöltött banki fájlok (`bank_files`, valamint a rossz mappába tett, kivonatnak látszó `bank_like_files_elsewhere`).
 - `ai_notes` – **a könyvelő megjegyzései ennél a cégnél** (lásd lent: „A könyvelő megjegyzései”).
-- **Tudástár** (`zeuss_knowledge_search`, `agent: anyagbekero`): kérdezés előtt keress a partnerrel / helyzettel (pl. „díjbekérőt ne kérjünk”, „ez a bankszámla megszűnt”); a pontosan illő, jóváhagyott tételt alkalmazd, hívd a `zeuss_knowledge_used`-t, és hivatkozz rá (#id). A kaput nem írja felül. Részletek: `../zeuss-iroda/references/alapelvek.md` → Tudástár.
+- **Tudástár** (`zeuss_knowledge_search`, `agent: anyagbekero`): kérdezés előtt keress a partnerrel / helyzettel (pl. „díjbekérőt ne kérjünk”, „ez a bankszámla megszűnt”); a pontosan illő, jóváhagyott tételt alkalmazd, hívd a `zeuss_knowledge_used`-t, és hivatkozz rá (#id). A kaput nem írja felül. Részletek: a szomszédos `zeuss-iroda` skill mappájában a `references/alapelvek.md` → Tudástár.
 - `month_letters` – a hónap élő levele: `live_drafts` (nyitott tervezet, `edited_by_user` = a könyvelő kézzel átírta) és `sent` (a hónapra már kiküldött levelek). `previous_agent_emails`, `open_email_drafts` – a cég egyéb levelei.
 
 ## Három kötelező szabály (minden levélben)
@@ -46,7 +46,7 @@ A `zeuss_collection_status` → `ai_notes.items`: a könyvelő ennél a cégnél
 
 ## 3. Nem párosított számlaképek
 Fájlonként (`invoice_files.unpaired`):
-1. `fresh = true` → valószínűleg csak a NAV-letöltésre vár: **ne vizsgáld, ne kérd számon**, csak darabszámként jelezd.
+1. `fresh = true` → valószínűleg csak a NAV-adatra vár: **ne vizsgáld, ne kérd számon**, csak darabszámként jelezd.
 2. Van `last_check` ugyanerre a fájlra → használd az ítéletét, ne olvasd újra (kivéve, ha `unreadable` volt és azóta nem változott – akkor sem).
 3. Első lépésben az `ocr_excerpt`, az `extracted` mezők, a fájlnév és a `uploader_comment` alapján döntsd el, mi a dokumentum. Ha bármi kétséges, vagy valódi számlának látszik: `zeuss_get_document` (`document_id`) – képként kapod –, majd `zeuss_save_document_extraction` (a Zeuss megkeresi a NAV-számlát és összeveti). `document_id` nélkül csak az OCR-ből dönts, és jelöld a bizonytalanságot.
 4. Besorolás (`document_type` + jelölők):
@@ -121,7 +121,7 @@ Akkor nézd, ha a hónapban már van banktétel. A párosítás előtt sok téte
    **Határidő** – minden cégnél és minden levélben ugyanaz, magadtól nem számolsz: a könyvelési anyagot a **tárgyhónapot követő hónap 10-ig** várjuk hiánytalanul. A `zeuss_collection_status` → `deadline` adja; a `deadline.phrase` szó szerint kerül a levélbe:
    - a levél a következő hónap 9-éig készül (az ütemezés 5-én, 7-én és 9-én fut) → „legkésőbb ÉÉÉÉ.HH.10-ig” (`urgent = false`);
    - 9-e után (vagy egy későbbi hónapban) → nincs dátum, „sürgősen, a lehető leghamarabb” (`urgent = true`); ilyenkor a levél eleje is jelezze, hogy a könyvelés határideje miatt sürgős.
-   Ha a válaszban nincs `deadline` (régebbi Zeuss), ugyanezt a szabályt alkalmazd a mai dátumból. Párhuzamos (több subagentes) futásnál is ez az egy szabály érvényes – más dátumot (ÁFA-határidő, zárás, +2 hét) nem írsz. Ha a felhasználó vagy egy `ai_notes` megjegyzés kifejezetten más határidőt ad, az elsőbb.
+   Ha a válaszban nincs `deadline` (régebbi Zeuss), ugyanezt a szabályt alkalmazd a mai dátumból. Párhuzamos (több agentes) futásnál is ez az egy szabály érvényes – más dátumot (ÁFA-határidő, zárás, +2 hét) nem írsz. Ha a felhasználó vagy egy `ai_notes` megjegyzés kifejezetten más határidőt ad, az elsőbb.
    Ügyfélnek nincs belső zsargon (párosítás, főkönyvi szám, OCR, import).
 3. `zeuss_save_email_draft`: `period_month` (a vizsgált hónap, ÉÉÉÉ-HH – mindig), `run_id` (ha van futás), `reason_codes` (`missing_invoice_file`, `missing_bank_statement`, `unmatched_invoice_file`, `faulty_upload`, `bank_without_invoice`, `clarification`), `related` (`bank_item_ids`, `invoice_ids`, ha van), `agent_note` a könyvelőnek (a csak neki szóló tételek, és mit hagytál ki szándékosan).
 4. **A levél a Zeussba kerül, nem a chatbe**: a válaszodba csak a tervezet id-je, az `action` (`created` / `updated` / `kept_edited`), a tárgy, a címzett és blokkonként a tételek száma kerül. A levél szövegét csak akkor add vissza, ha a mentés nem sikerült (és mondd meg, miért).
@@ -136,12 +136,12 @@ Nem havi levél: a teljes kért időszakról (vagy a mai állapotról) szól, ez
 
 ## 7. Kiküldés a Zeuss levelezőjével (email_jobs)
 - A tervezetet a könyvelő a **Claude agent → Ügyféllevelek** oldalon (`/app/agent_api/collection_letters.php`, minden cég egy helyen) a **„Küldés a Zeuss levelezőjével”** gombbal teszi az `email_jobs` sorba – ez az alapút, ütemezett vagy agentből indított futásnál mindig ez.
-- A levelet mindig a Zeuss szervere küldi ki a saját levelezőjével; a skill semmilyen jelszót, kulcsot vagy fájlt nem olvas a felhasználó gépéről, és ilyet nem is kér.
+- A levelet mindig a Zeuss szervere küldi ki a saját levelezőjével; a skill a felhasználó gépéről semmit nem olvas.
 - A chatből (csak főszálból, a felhasználóval szemtől szemben, ha a környezetben van `zeuss_queue_email_draft`):
   1. `zeuss_queue_email_draft` `confirm_code` nélkül → előnézet (feladó, címzett, másolat, tárgy, teljes szöveg) – a válasz egy egyszer használható jóváhagyási azonosítót is ad (`confirm_code`), ez nem titok, csak az előnézetet köti a küldéshez;
   2. mutasd meg a felhasználónak szó szerint;
   3. csak a kifejezett „küldd el” / „mehet” válaszára hívd újra ugyanazzal a `draft_id`-vel és az előnézet válaszában kapott `confirm_code`-dal.
-  Subagent soha nem küld. Ha az eszköz nem érhető el (a Zeuss nem engedi a küldést ennek a felhasználónak), mondd meg, és add meg a tervezet linkjét.
+  Agent soha nem küld, csak a főszál. Ha az eszköz nem érhető el (a Zeuss nem engedi a küldést ennek a felhasználónak), mondd meg, és add meg a tervezet linkjét.
 
 ## 7/b. Eredmény a Havi irányítópultra (minden cégnél, minden futásban)
 Cégenként a végén `zeuss_save_collection_result` (`month`, `missing_count`, `breakdown`, `draft_id`, rövid `note`) – ez adja a Varázsló → Havi irányítópult „Könyvelési anyagok” oszlopát, mindig az utolsó futás állapotával (a hiányszám a hónap levelére mutat):
@@ -167,7 +167,7 @@ Ha ütemezett feladatként futsz (a feladat szövege ezt mondja), senki nem ül 
 2. Cégenként: `zeuss_start_run` **`task: scheduled_document_collection`** (ettől lesz a levél csak a felületről kiküldhető), majd az 1–6. lépés. Levéltervezetet mentesz, ha van ügyfélnek szóló tétel (ilyenkor nincs „teljes havi kör” kivétel). `zeuss_save_collection_result` (7/b), `zeuss_finish_run`.
 3. **Soha nem hívsz `zeuss_queue_email_draft`-et**, és semmilyen `zeuss_accept_*` eszközt. Kérdést nem teszel fel – ami bizonytalan, az a tervezet `agent_note`-jába és az összefoglalóba kerül.
 4. Egy cég hibája ne állítsa meg a többit: jegyezd fel, és menj tovább.
-4/b. Ajánlott ütemezés: a tárgyhónapot követő hónap **5-én, 7-én és 9-én** (a határidő 10-e, lásd 6.2 „Határidő”). Ha a cégeket több subagent között osztod szét, a határidőt mindegyik a `deadline` mezőből veszi – ne adj nekik külön dátumot.
+4/b. Ajánlott ütemezés: a tárgyhónapot követő hónap **5-én, 7-én és 9-én** (a határidő 10-e, lásd 6.2 „Határidő”). Ha a cégeket több agent között osztod szét, a határidőt mindegyik a `deadline` mezőből veszi – ne adj nekik külön dátumot.
 5. A végén **egyszer** `zeuss_collection_done`: `month`, `companies_checked`, `draft_ids` (az összes mentett vagy frissített tervezet), `summary_markdown` (táblázat: cég · hiányzó kivonat · ügyfélnek szóló tétel · tervezet id; alatta a könyvelőnek szóló teendők és a hibás cégek). Ez értesíti a könyvelőt, hogy a levelek a **Claude agent → Ügyféllevelek** oldalon jóváhagyásra várnak.
 6. A záró üzeneted ugyanez röviden.
 

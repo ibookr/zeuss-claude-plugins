@@ -6,7 +6,7 @@ description: "A beérkezett havi könyvelési anyag betöltése a Zeussba bankon
 # Anyagbetöltés – kivonatok és külföldi számlák a könyvelésbe (Zeuss)
 
 Akkor használd, ha a felhasználó azt kéri, hogy a beérkezett havi anyagot töltsd be: bankszámlakivonatok a főkönyvbe, külföldi számlák rögzítése, utána bankegyeztetés. **Nem vár az anyagbekérőre és nem kötődik egy hónaphoz**: az anyagbekérő az előző hónapra fut (5., 7., 10.), az adatbetöltő viszont minden friss anyagot betölt, bármelyik hónap mappájába került – bankonként azt, ami már megjött. Egy kivonat akkor tölthető, ha egy főkönyvi bankszámlához van rendelve: ezt az anyagbekérő vagy te magad (`zeuss_save_bank_statement_link`) teszed meg. Ha 8 bankból 2 kivonata hiányzik, a 6-ot most betöltöd, a 2-t egy későbbi futás – a már betöltött 6-hoz nem nyúl (a Zeuss `already_loaded`-ként csak ellenőrzi, eltérő meglévő tételnél megáll).
-Eszközök: a `zeuss` MCP szerver `zeuss_*` eszközei. Közös elvek: `${CLAUDE_PLUGIN_ROOT}/skills/zeuss-iroda/references/alapelvek.md` – ez a skill az ott leírt „nem könyvelünk” elv **kifejezett kivétele**: a felhasználó döntése szerint a betöltéshez nem kell jóváhagyás, a kapu a Zeuss beépített ellenőrzése.
+Eszközök: a `zeuss` MCP szerver `zeuss_*` eszközei. Közös elvek: a szomszédos `zeuss-iroda` skill mappájában a `references/alapelvek.md` – ez a skill az ott leírt „nem könyvelünk” elv **kifejezett kivétele**: a felhasználó döntése szerint a betöltéshez nem kell jóváhagyás, a kapu a Zeuss beépített ellenőrzése.
 
 ## Alapszabály: kivonat nélkül és ellenőrzés nélkül semmi nem kerül be
 - **Bankszámlakivonat (PDF) nélkül nincs banktétel-import.** Tranzakciós fájl (CSV / XLS / XLSX / XML) vagy a Számlázz.hu banki szinkron egymagában soha nem tölthető be – a Zeuss sem engedi (a `file_comment_id` mindig a PDF kivonat).
@@ -36,7 +36,7 @@ Eszközök: a `zeuss` MCP szerver `zeuss_*` eszközei. Közös elvek: `${CLAUDE_
 - `foreign_invoice_documents` – a külföldinek kiolvasott számlaképek (`todo` / `recorded` / `failed`); csak a `todo`-val foglalkozol.
 - `summary` – darabszámok (bankok és külföldi számlák állapot szerint).
 - `ai_notes` – **a könyvelő megjegyzései ennél a cégnél** (lásd lent: „A könyvelő megjegyzései”).
-- **Tudástár** (`zeuss_knowledge_search`, `agent: anyagbetolto`): kérdezés előtt keress a partnerrel / helyzettel (pl. külföldi partner ÁFA-kezelése, bankszámla-hozzárendelés); a pontosan illő, jóváhagyott tételt alkalmazd, hívd a `zeuss_knowledge_used`-t, és hivatkozz rá (#id). A kaput nem írja felül. Részletek: `../zeuss-iroda/references/alapelvek.md` → Tudástár.
+- **Tudástár** (`zeuss_knowledge_search`, `agent: anyagbetolto`): kérdezés előtt keress a partnerrel / helyzettel (pl. külföldi partner ÁFA-kezelése, bankszámla-hozzárendelés); a pontosan illő, jóváhagyott tételt alkalmazd, hívd a `zeuss_knowledge_used`-t, és hivatkozz rá (#id). A kaput nem írja felül. Részletek: a szomszédos `zeuss-iroda` skill mappájában a `references/alapelvek.md` → Tudástár.
 - `chat` – **a könyvelő válaszai a korábbi kérdéseidre** (`chat.answered`) és a még nyitott kérdéseid száma (`chat.open_count`) – lásd lent: „MI chat”. A megválaszolt szálakat **a 2–3. lépés előtt** dolgozd fel.
 
 ## A könyvelő megjegyzései (`ai_notes`)
